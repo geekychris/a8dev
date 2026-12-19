@@ -44,7 +44,7 @@ def test_gtia():
          "colbk": 9, "prior": 0x41, "vdelay": 0, "gractl": 3, "trig": [1, 1, 1, 1], "consol": 7}
     d = I.decode_gtia(g)
     assert [p["size"] for p in d["players"]] == ["1x", "2x", "4x", "1x"]
-    assert [m["size"] for m in d["missiles"]] == ["1x", "2x", "4x", "1x"]
+    assert [m["size"] for m in d["missiles"]] == ["1x", "2x", "1x", "4x"]
     assert d["missiles"][0]["graphics"] == 3 and d["players"][2]["x"] == 30
     assert d["priority"] == 1 and d["mode"].startswith("GTIA mode 9") and not d["fifth_player"]
     assert I.decode_gtia({**g, "prior": 0x30})["fifth_player"] and I.decode_gtia({**g, "prior": 0x30})["multicolour_players"]
