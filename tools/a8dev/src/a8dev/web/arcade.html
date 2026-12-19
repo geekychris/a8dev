@@ -86,7 +86,7 @@ details summary { cursor: pointer; font-weight: 600; }
         <button data-k="OPTION">OPTION</button><button data-k="FIRE">FIRE</button></div>
       <div class="row">
         <button id="pause">Pause</button><button id="reset">Restart</button>
-        <button id="stopp">Stop</button><a id="dbg" href="/" target="_blank" rel="noopener">Debug it in the DevBench</a>
+        <button id="stopp">Stop</button><a id="dbg" href="/debug" target="_blank" rel="noopener">Debug it (source, breakpoints, rewind)</a>
       </div>
       <div class="status" id="pstat"></div>
     </div>
@@ -140,8 +140,9 @@ function card(g) {
       <h3><span class="t"></span><span class="badge ${cls}">${label}</span></h3>
       <p class="desc"></p><div class="controls"></div><div class="note"></div><div class="problem"></div>
       <div class="row"><button class="primary here">Play here</button>
-      <button class="win">Play in a window</button></div>
+      <button class="win">Play in a window</button> <a class="dbglink" target="_blank" rel="noopener">Debug</a></div>
     </div>`;
+  el.querySelector('.dbglink').href = '/debug?project=' + encodeURIComponent(g.project) + '&attach=1';
   picture(el, g);
   el.querySelector('.t').textContent = g.title;
   el.querySelector('.desc').textContent = g.description;
@@ -157,7 +158,8 @@ function otherRow(g) {
   el.className = 'other';
   el.dataset.search = `${g.title} ${g.project} ${g.description}`.toLowerCase();
   el.innerHTML = `<div><b class="t"></b> <span class="badge"></span><div class="why"></div></div>
-    <div class="row"><button class="here">Run here</button></div>`;
+    <div class="row"><button class="here">Run here</button> <a class="dbglink" target="_blank" rel="noopener">Debug</a></div>`;
+  el.querySelector('.dbglink').href = '/debug?project=' + encodeURIComponent(g.project) + '&attach=1';
   el.querySelector('.t').textContent = g.project;
   const [cls, label] = MACHINE[g.machine] || ['', g.machine];
   el.querySelector('.badge').className = 'badge ' + cls;
@@ -215,6 +217,7 @@ function startPlayer(g, r) {
   paused = false; $('#pause').textContent = 'Pause';
   $('#player').classList.add('on');
   $('#ptitle').textContent = g.title;
+  $('#dbg').href = '/debug?project=' + encodeURIComponent(g.project) + (r.via === 'direct' ? '&pid=' + r.session.pid : '&attach=1');
   $('#pcontrols').textContent = g.controls || '';
   $('#pstat').textContent = `session ${r.session.pid} · ${r.via === 'menu' ? 'started from the arcade menu' : 'running on its own'}`
     + (r.started === false ? ' · its ready line did not show' : '');

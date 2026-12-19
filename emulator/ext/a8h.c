@@ -2252,14 +2252,41 @@ static void cmd_quit(int ci, args_t *a)
 	exit(0);
 }
 
+/* Stopped inside the CPU hook, the instruction about to run has not been seen
+   by the hook since cov/trace came on: note it, so a run that starts here
+   covers/records it too. */
+static void note_current(int cov, int trace)
+{
+	UWORD pc = CPU_regPC;
+	unsigned long long now;
+	unsigned long last;
+	if (!in_cpu)
+		return;
+	if (cov)
+		cov_map[pc >> 3] |= (unsigned char) (1 << (pc & 7));
+	if (trace) {
+		now = (unsigned long long) cycles_now();
+		last = (trace_total + TRACE_MAX - 1) % TRACE_MAX;
+		if (!trace_total || trace_ring[last].pc != pc || trace_ring[last].cyc != now) {
+			trace_ring[trace_total % TRACE_MAX].pc = pc;
+			trace_ring[trace_total % TRACE_MAX].cyc = now;
+			trace_total++;
+		}
+	}
+}
+
 static void cmd_cov(int ci, args_t *a)
 {
 	sbuf b = { NULL, 0, 0 };
 	int i, n = 0;
-	if (arg(a, "on"))
-		cov_on = arg_bool(a, "on", 0);
 	if (arg_bool(a, "clear", 0))
 		memset(cov_map, 0, sizeof(cov_map));
+	if (arg(a, "on")) {
+		int was = cov_on;
+		cov_on = arg_bool(a, "on", 0);
+		if (cov_on && !was)
+			note_current(1, 0);
+	}
 	for (i = 0; i < 65536; i++)
 		n += (cov_map[i >> 3] >> (i & 7)) & 1;
 	sb_addf(&b, "OK on=%d count=%d", cov_on, n);
@@ -2278,10 +2305,14 @@ static void cmd_trace(int ci, args_t *a)
 	sbuf b = { NULL, 0, 0 };
 	long long take = arg_num_def(a, "take", 0);
 	unsigned long n, first, i;
-	if (arg(a, "on"))
-		trace_on = arg_bool(a, "on", 0);
 	if (arg_bool(a, "clear", 0))
 		trace_total = 0;
+	if (arg(a, "on")) {
+		int was = trace_on;
+		trace_on = arg_bool(a, "on", 0);
+		if (trace_on && !was)
+			note_current(0, 1);
+	}
 	n = trace_total < TRACE_MAX ? trace_total : TRACE_MAX;
 	sb_addf(&b, "OK on=%d total=%lu", trace_on, trace_total);
 	if (take > 0) {

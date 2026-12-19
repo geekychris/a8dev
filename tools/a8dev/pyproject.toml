@@ -21,3 +21,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/a8dev"]
+
+[project.optional-dependencies]
+ui = ["playwright"]      # tools/a8dev/tests/ui drives the DevBench pages in Chromium

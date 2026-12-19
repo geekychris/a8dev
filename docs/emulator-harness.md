@@ -197,6 +197,17 @@ frames/s instead of ~30,000. Resuming from a stop doesn't re-fire on the
 instruction it stopped at. A JAM opcode stops with `why=cpu_jam`, and the
 CPU stays jammed (as on real hardware) until a reset or `set_reg("PC", …)`.
 
+### Trace and coverage
+
+| harness command | |
+|---|---|
+| `trace [on=0/1] [clear=1] [take=N]` | ring of the last 8192 instruction starts as `pc:cycle`, oldest first; `total` counts all |
+| `cov [on=0/1] [clear=1] [get=1]` | bitmap (8 KiB, hex) of every address an instruction started at |
+
+Python: `trace_enable`, `trace_take`, `trace_total`, `cov_enable`, `cov_get`, `has_trace`. Both are off by default
+and, off, do not arm the CPU hook. An emulator built before they existed raises `emulator too old ... ./a8 setup`.
+The debugger's reverse-step (docs/DEBUGGER.md) and the disassembler's code/data split use them.
+
 ## States
 
 `save_state(path)` writes an Atari800 state (`.a8s`, the whole machine,

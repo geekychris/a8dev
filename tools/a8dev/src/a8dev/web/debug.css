@@ -1,0 +1,54 @@
+:root {
+  --bg: #f4f4f1; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #d9d9d2;
+  --accent: #d7262a; --accent2: #0a5bd7; --ok: #1f8a3b; --hl: #fff3b0; --bp: #d7262a;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151514; --panel: #1f1f1d; --ink: #ecece6; --muted: #9a9a92; --line: #33332f;
+          --accent: #ff5a4e; --accent2: #5aa0ff; --ok: #4cc46b; --hl: #4a4420; --bp: #ff5a4e; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px;
+         border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { font-size: 16px; margin: 0 12px 0 0; }
+header a { color: var(--accent2); }
+#toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 16px;
+           background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+#toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
+@media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr); } }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-width: 0; margin-bottom: 12px; }
+section h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 6px;
+             display: flex; gap: 8px; align-items: center; }
+button, select, input { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); }
+button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--accent2); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.mono, pre, table.t td { font-family: var(--mono); font-size: 12px; }
+pre { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 6px; margin: 0; overflow: auto; max-height: 240px; white-space: pre-wrap; }
+.status { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.err { color: var(--accent); }
+#src { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px;
+       height: 420px; overflow: auto; }
+#src .line { display: flex; white-space: pre; cursor: default; }
+#src .line:hover { background: color-mix(in srgb, var(--accent2) 10%, transparent); }
+#src .gut { width: 22px; flex: none; text-align: center; cursor: pointer; user-select: none; }
+#src .gut .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: transparent; margin-top: 3px; }
+#src .line.code .gut:hover .dot { background: color-mix(in srgb, var(--bp) 45%, transparent); }
+#src .line.bp .gut .dot { background: var(--bp); }
+#src .no { width: 44px; flex: none; text-align: right; padding-right: 8px; color: var(--muted); user-select: none; }
+#src .txt { flex: 1; }
+#src .line.cur { background: var(--hl); }
+#src .line.cur .no { color: var(--accent); font-weight: 700; }
+#src .line.cursor { outline: 1px solid var(--accent2); outline-offset: -1px; }
+table.t { border-collapse: collapse; width: 100%; }
+table.t td, table.t th { padding: 2px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.t th { font-size: 11px; color: var(--muted); font-weight: 600; }
+#screen { width: 100%; image-rendering: pixelated; background: #000; border-radius: 4px; display: block; aspect-ratio: 384/240; object-fit: contain; }
+.tabs button.on { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+.dl-row.dli td:first-child { color: var(--accent); }
+.flag { display: inline-block; min-width: 18px; text-align: center; border: 1px solid var(--line); border-radius: 3px; margin-right: 2px; }
+.flag.on { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+x-del { cursor: pointer; color: var(--accent); font-weight: 700; padding: 0 4px; }

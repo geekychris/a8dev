@@ -16,7 +16,7 @@ import bisect
 import re
 from pathlib import Path
 
-from . import cpu6502, inspectors
+from . import inspectors
 from .callstack import build_callstack, c_stack
 from .dbgfile import DbgError, DbgFile, LINE_C
 from .emu import EmulatorError
@@ -31,6 +31,26 @@ def _hex(v) -> int | None:
         return int(v, 16) if isinstance(v, str) else None if v is None else int(v)
     except ValueError:
         return None
+
+
+def resolve_source(dbg: DbgFile | None, program: str | None, name: str) -> Path | None:
+    """Find a .dbg source name on disk: project dir, repo root, sdk dirs. Only files inside the repo."""
+    if not program or not dbg:
+        return None
+    proj = Path(program).parent.parent
+    root = proj.parent.parent
+    try:
+        root = root.resolve()
+    except OSError:
+        return None
+    for c in dbg.source_candidates(name, proj, root):
+        try:
+            c = c.resolve()
+            if c.is_file() and root in c.parents:
+                return c
+        except OSError:
+            continue
+    return None
 
 
 class Debugger:
@@ -240,23 +260,10 @@ class Debugger:
         if len(fr) > 1:
             ret = fr[1]["return"]
             return self.brief(self.go(max_frames, {ret: lambda g: g["sp"] > sp0}))
-        # no caller found on the stack: step until the RTS of this level has run
-        depth = 0
-        res = {"stop": "step-out"}
-        for _ in range(200000):
-            pc = self._regs()["pc"]
-            op = self.emu.peek(pc)
-            if op == 0x20:
-                depth += 1
-                stop = self.step_over()
-                if stop.get("stop") not in ("step", "temp"):
-                    return stop
-                depth -= 1
-                continue
-            self.emu.stepi(1)
-            if op in (0x60, 0x40):
-                break
-        return self.brief(self._finish(res))
+        # no caller on the stack (main, or a routine entered by JMP/an interrupt): nothing to step out to
+        res = self._finish({"stop": "no-caller"})
+        res["error"] = "no caller found on the stack: already in the outermost function"
+        return self.brief(res)
 
     def step_line(self, mode: str = "into", max_steps: int = 20000) -> dict:
         """Source stepping: run until the source line changes. mode: into | over."""
@@ -412,6 +419,8 @@ class Debugger:
         stack = emu.read_mem(0x100, 0x100)
         frames = build_callstack(r, lambda a: stack[a & 0xFF], emu.peek, emu.symbols.name_of,
                                  self.fn_of, items, self.line_of)
+        while len(frames) > 1 and not frames[-1].get("symbol"):      # stack garbage below main
+            frames.pop()
         sp = self.csp_addr()
         return {"frames": frames, "c_stack": c_stack(emu.peek, sp, self.dbg, r["pc"]) if sp is not None else None}
 
@@ -433,24 +442,7 @@ class Debugger:
         return {"file": name, "text": p.read_text(errors="replace"), "lines": lines, "missing": False}
 
     def resolve_source(self, name: str) -> Path | None:
-        """Find a .dbg source name on disk: project dir, repo root, sdk dirs. Only files inside the repo."""
-        prg = Path(self.emu.program) if self.emu.program else None
-        if not prg or not self.dbg:
-            return None
-        proj = prg.parent.parent
-        root = proj.parent.parent
-        try:
-            root = root.resolve()
-        except OSError:
-            return None
-        for c in self.dbg.source_candidates(name, proj, root):
-            try:
-                c = c.resolve()
-                if c.is_file() and root in c.parents:
-                    return c
-            except OSError:
-                continue
-        return None
+        return resolve_source(self.dbg, self.emu.program, name)
 
     # ------------------------------------------------------------ rewind
     def rewind_enable(self, on: bool = True) -> dict:

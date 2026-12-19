@@ -194,3 +194,9 @@ def test_source_missing_file_is_not_an_error(env):
     assert r["missing"] is True and r["lines"][10] == 0x2000
     with pytest.raises(ValueError):
         d.source("nosuch.c")
+
+
+def test_step_out_without_a_caller_says_so(env):
+    f, d = env
+    r = d.step_out()
+    assert r["stop"] == "no-caller" and "no caller" in r["error"] and f.pc == 0x2000

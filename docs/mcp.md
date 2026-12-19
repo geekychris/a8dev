@@ -32,6 +32,7 @@ browser ─────HTTP────> devbench ──┼──JSON lines─�
 | input | `emu_press(keys)`, `emu_hold`, `emu_release`, `emu_type(text)`, `emu_joystick(dirs, port)`, `emu_console(keys)`, `emu_sequence(steps)` |
 | replay | `emu_record_input(action, path, from_reset)`, `emu_replay(path)`, `emu_input_log`, `emu_checkpoint`, `emu_save_replay` |
 | debugger | `emu_break(addr, condition)`, `emu_watch(addr, length, kind)`, `emu_delete`, `emu_continue(max_frames)`, `emu_stepi`, `emu_step_over`, `emu_regs`, `emu_set_reg`, `emu_disasm`, `emu_backtrace`, `emu_symbols` |
+| source-level debugger | `emu_debug_state`, `emu_step_out`, `emu_step_line(mode)`, `emu_run_to_line`, `emu_break_line`, `emu_break_if`, `emu_watch_ex`, `emu_watch_expr`, `emu_eval`, `emu_rewind_enable`, `emu_rewind`, `emu_rewind_status`, `emu_hw_inspect`, `emu_source` (docs/DEBUGGER.md) |
 | memory | `emu_read_mem(addr, length, bank, space)`, `emu_write_mem(addr, hex, bank, space)`, `emu_find_mem`, `emu_memory_map`, `emu_hw` (chip registers) |
 | state | `emu_save_state(name)`, `emu_load_state(name)` |
 | arcade | `arcade_games`, `arcade_picture`, `arcade_build`, `arcade_play(game)` |
