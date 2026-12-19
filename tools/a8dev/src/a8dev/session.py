@@ -26,6 +26,8 @@ import threading
 import time
 from pathlib import Path
 
+from . import debug_commands
+from .debugger import Debugger
 from .emu import LOADABLE, Emulator, EmulatorError, repo_root
 try:
     from .emu import ProtocolError as ZrcpError   # the emulator link's error
@@ -68,9 +70,15 @@ class Session:
         self.lock = threading.RLock()
         self.quit = threading.Event()
         self.registry: Path | None = None
+        self.debugger = Debugger(emu)
 
     # each command: (function, help)
     def commands(self):
+        table = self._base_commands()
+        table.update(debug_commands.commands(self))
+        return table
+
+    def _base_commands(self):
         e = self.emu
         return {
             "help": (lambda: {k: v[1] for k, v in sorted(self.commands().items())}, "this list"),
@@ -237,6 +245,8 @@ class Session:
             self.lock.acquire()
         try:
             try:
+                if cmd in debug_commands.MUTATING:
+                    self.debugger.invalidate()
                 return table[cmd][0](**(args or {}))
             finally:
                 # keep the registry current (the emulator may restart, e.g. reboot)

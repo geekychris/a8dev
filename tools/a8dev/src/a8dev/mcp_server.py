@@ -561,6 +561,98 @@ def emu_backtrace(items: int = 8) -> str:
 
 
 @server.tool()
+def emu_step_out(max_frames: int = 500) -> str:
+    """Run until the current function returns to its caller (recursion-safe). Stops early at
+    breakpoints (conditions honoured) and watchpoints."""
+    return _j(_call("step_out", max_frames=max_frames))
+
+
+@server.tool()
+def emu_step_line(mode: str = "into") -> str:
+    """Run to the next C/asm source line (mode into | over). Needs the program's .dbg
+    (built with -g, which project.mk always does); `line` in the result is file:line."""
+    return _j(_call("step_line", mode=mode))
+
+
+@server.tool()
+def emu_run_to_line(file: str, line: int, max_frames: int = 500) -> str:
+    """Run to a source line (file as in emu_debug_state source_files, e.g. src/main.c)."""
+    return _j(_call("run_to_line", file=file, line=line, max_frames=max_frames))
+
+
+@server.tool()
+def emu_break_line(file: str, line: int, toggle: bool = False) -> str:
+    """Breakpoint on a source line (file as in the .dbg, e.g. src/main.c); toggle=True removes it."""
+    return _j(_call("break_line", file=file, line=line, toggle=toggle))
+
+
+@server.tool()
+def emu_break_if(addr: str, condition: str = "") -> str:
+    """Breakpoint at addr that only stops when an expression is true, e.g. 'a == 3 && byte(counter) > 9'
+    (registers a x y sp pc p, flags fz fc fn fv, byte(e) word(e) *e, symbols, + - * / % << >> & | ^ ! == < > && ||)."""
+    return _j(_call("break_if", addr=addr, condition=condition or None))
+
+
+@server.tool()
+def emu_watch_ex(addr: str, length: int = 1, mode: str = "w", value: str = "") -> str:
+    """Watchpoint with mode w, r or rw and an optional byte value filter (stop only when that value
+    is written/read). emu_continue stops with addr, access, value, old and insn_pc."""
+    return _j(_call("watch_ex", addr=addr, length=length, mode=mode, value=value or None))
+
+
+@server.tool()
+def emu_watch_expr(expr: str = "", remove: bool = False) -> str:
+    """Add (or remove) a watch expression, evaluated at every stop; returns all of them with values."""
+    return _j(_call("watch_expr", expr=expr or None, remove=remove))
+
+
+@server.tool()
+def emu_eval(expr: str) -> str:
+    """Evaluate an expression now (registers, symbols, byte()/word()), e.g. 'word(result) + 1'."""
+    return _j(_call("eval", expr=expr))
+
+
+@server.tool()
+def emu_rewind_enable(on: bool = True) -> str:
+    """Keep frame snapshots (every 5 frames) so emu_rewind can step backwards. Run/continue/step
+    keep the history; writing memory/registers, input, load and reset clear it."""
+    return _j(_call("rewind_enable", on=on))
+
+
+@server.tool()
+def emu_rewind(unit: str = "instruction", count: int = 1) -> str:
+    """Step back `count` instructions or frames (unit instruction | frame): restores a snapshot and
+    replays deterministically. Needs emu_rewind_enable and history."""
+    return _j(_call("rewind", unit=unit, count=count))
+
+
+@server.tool()
+def emu_rewind_status() -> str:
+    """Rewind history: snapshots, bytes, oldest/newest frame."""
+    return _j(_call("rewind_status"))
+
+
+@server.tool()
+def emu_debug_state() -> str:
+    """One call for the debugger view: registers, source file:line, function, best-effort call stack,
+    cc65 C-stack locals, disassembly at PC, breakpoints/watchpoints, watch expressions, rewind status."""
+    return _j(_call("debug_state"))
+
+
+@server.tool()
+def emu_hw_inspect() -> str:
+    """The custom chips decoded: ANTIC display list (mode lines, LMS, DLI), DMACTL, GTIA players/missiles/
+    priority, POKEY channels (frequency, volume, AUDCTL), PIA/PORTB banking."""
+    return _j(_call("hw_inspect"))
+
+
+@server.tool()
+def emu_source(file: str) -> str:
+    """Text of a source file from the debug info plus its line->address map (missing: true if not on disk)."""
+    return _j(_call("source", file=file))
+
+
+@server.tool()
 def emu_save_state(name: str) -> str:
     """Snapshot the machine (Atari800 .a8s; plain names go to build/states/)."""
     return _j(_call("save_state", path=name))
