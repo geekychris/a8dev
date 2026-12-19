@@ -23,6 +23,8 @@ Stick steers (screen-relative), START or FIRE plays, SELECT or P pauses.
 - frame 358: The stick steers; you keep going until you pick a new way.
 - frame 538: Spooks chase you. Keep moving and use the corners.
 
+This is a scripted control tour (about 17 seconds), not a full playthrough of the game.
+
 ## Tips
 - Crumbs show on the status line; the level ends at zero.
 - Pause with SELECT or P to think.

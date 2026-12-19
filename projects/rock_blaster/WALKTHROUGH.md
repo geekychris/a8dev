@@ -25,6 +25,8 @@ Joystick LEFT/RIGHT turn, UP thrust, FIRE shoots, FIRE starts from the title.
 - frame 523: UP thrusts. The ship keeps drifting, so brake by turning round.
 - frame 583: Clear the whole wave to reach a faster one.
 
+This is a scripted control tour (about 17 seconds), not a full playthrough of the game.
+
 ## Tips
 - Stay near the middle: rocks wrap round and arrive from every side.
 - Shoot big rocks while they are far away so the halves have room to scatter.

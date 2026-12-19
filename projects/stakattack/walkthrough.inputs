@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "stakattack",
+ "machine": "130xe",
+ "frames": 825,
+ "events": [
+  {
+   "f": 162,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 165,
+   "keys": []
+  },
+  {
+   "f": 315,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 375,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 435,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 495,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 555,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 615,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 675,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 735,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 42,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "2d8db1c5"
+  },
+  {
+   "f": 225,
+   "text": "Playing: Joystick moves, UP turns, DOWN drops, FIRE slams, START pauses.",
+   "hash": "712bd745"
+  },
+  {
+   "f": 315,
+   "text": "Hold LEFT for a moment...",
+   "hash": "9aea7b45"
+  },
+  {
+   "f": 495,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "946cd27d"
+  },
+  {
+   "f": 735,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "c015365d"
+  }
+ ],
+ "end": {
+  "hash": "15b64565"
+ }
+}

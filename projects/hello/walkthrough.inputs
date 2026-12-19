@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "hello",
+ "machine": "130xe",
+ "frames": 816,
+ "events": [
+  {
+   "f": 153,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 156,
+   "keys": []
+  },
+  {
+   "f": 306,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 366,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 426,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 486,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 546,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 606,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 666,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 726,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 33,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "ecaa5515"
+  },
+  {
+   "f": 216,
+   "text": "Playing: Joystick left/right, FIRE beeps.",
+   "hash": "73bf9555"
+  },
+  {
+   "f": 306,
+   "text": "Hold LEFT for a moment...",
+   "hash": "e4107a55"
+  },
+  {
+   "f": 486,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "5c6d1055"
+  },
+  {
+   "f": 726,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "4fa4b575"
+  }
+ ],
+ "end": {
+  "hash": "aff6f155"
+ }
+}

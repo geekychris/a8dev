@@ -1,4 +1,4 @@
-"""Every game that has a walkthrough.inputs: lint the guide, replay the script twice in a fresh emulator
+"""Every arcade.json game (a game without WALKTHROUGH.md and walkthrough.inputs fails): lint the guide, replay the script twice in a fresh emulator
 process (one subprocess per game, so a hung or crashed emulator fails just that game) and compare screen hashes.
 Also fails if a game that has one half of the pair lacks the other. ./a8 selftest runs this file."""
 import subprocess
@@ -23,8 +23,8 @@ CHILD = ("import sys; sys.path.insert(0, %r); from a8dev import walkthrough as w
 
 
 def main():
-    games = [g for g in wt.catalog() if g["inputs"] or g["guide"]]
-    print(f"{len(games)} game(s) with walkthrough files; {len(wt.catalog())} arcade games")
+    games = wt.catalog()
+    print(f"{len(games)} arcade games, each must have a walkthrough")
     for g in games:
         name = g["project"]
         print(f"\n== {name}")

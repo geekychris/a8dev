@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "block_breaker_3d",
+ "machine": "130xe",
+ "frames": 845,
+ "events": [
+  {
+   "f": 182,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 185,
+   "keys": []
+  },
+  {
+   "f": 335,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 395,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 455,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 515,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 575,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 635,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 695,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 755,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 62,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "7b1250c5"
+  },
+  {
+   "f": 245,
+   "text": "Playing: Stick moves the paddle, FIRE serve, START pause, B autopilot, ESC title.",
+   "hash": "b4c0e73d"
+  },
+  {
+   "f": 335,
+   "text": "Hold LEFT for a moment...",
+   "hash": "b4c0e73d"
+  },
+  {
+   "f": 515,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "4ac0c375"
+  },
+  {
+   "f": 755,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "38cbd5fd"
+  }
+ ],
+ "end": {
+  "hash": "1feb0f05"
+ }
+}

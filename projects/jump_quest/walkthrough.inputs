@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "jump_quest",
+ "machine": "130xe",
+ "frames": 811,
+ "events": [
+  {
+   "f": 148,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 151,
+   "keys": []
+  },
+  {
+   "f": 301,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 361,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 421,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 481,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 541,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 601,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 661,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 721,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 28,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "43be4405"
+  },
+  {
+   "f": 211,
+   "text": "Playing: Joystick runs, FIRE jumps; on the title LEFT/RIGHT picks RJ or Dale.",
+   "hash": "08b7e59d"
+  },
+  {
+   "f": 301,
+   "text": "Hold LEFT for a moment...",
+   "hash": "a6c49ae5"
+  },
+  {
+   "f": 481,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "cb87a9ad"
+  },
+  {
+   "f": 721,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "601a870d"
+  }
+ ],
+ "end": {
+  "hash": "601a870d"
+ }
+}

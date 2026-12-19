@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "tank_duel",
+ "machine": "130xe",
+ "frames": 856,
+ "events": [
+  {
+   "f": 193,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 196,
+   "keys": []
+  },
+  {
+   "f": 346,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 406,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 466,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 526,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 586,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 646,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 706,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 766,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 73,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "1448fdad"
+  },
+  {
+   "f": 256,
+   "text": "Playing: Stick drive, FIRE shoot, OPTION pause, SELECT autopilot.",
+   "hash": "f42db25d"
+  },
+  {
+   "f": 346,
+   "text": "Hold LEFT for a moment...",
+   "hash": "6f7dd67d"
+  },
+  {
+   "f": 526,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "5519cd2d"
+  },
+  {
+   "f": 766,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "7c65904d"
+  }
+ ],
+ "end": {
+  "hash": "694cd71d"
+ }
+}

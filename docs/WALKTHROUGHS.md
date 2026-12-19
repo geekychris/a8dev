@@ -37,10 +37,11 @@ def record(rec):
 that alters its frames; the test fails until you do (that is the point).
 
 ## Tests
-`tools/a8dev/tests/test_walkthroughs.py` (run by `./a8 selftest`): for every game with either file, both must exist, the
+`tools/a8dev/tests/test_walkthroughs.py` (run by `./a8 selftest`): for every arcade.json game, both must exist, the
 guide must lint, and the script is replayed twice in a **separate Python subprocess per game** (a crashed or hung
 emulator fails that game only). Unit tests for the format: `tests/unit/test_walkthrough.py`.
 
 ## Status
-Done: rock_blaster, planet_chomp, frank_the_frog. The other 25 arcade games have none yet; add them in batches of
-at most ten (`./a8 walkthrough --list`). The scripts so far are short scripted or bot sessions, not full playthroughs.
+All 28 arcade.json games have a guide, a script and a replay test; the test fails for any game that lacks either
+file. The scripts are short scripted control tours (about 15-25 seconds that exercise each control, with captions);
+`frank_the_frog` replays its test bot (about two levels). None is a full playthrough to the end of the game.

@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "marble_tilt",
+ "machine": "130xe",
+ "frames": 821,
+ "events": [
+  {
+   "f": 158,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 161,
+   "keys": []
+  },
+  {
+   "f": 311,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 371,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 431,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 491,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 551,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 611,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 671,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 731,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 38,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "46b2b1c5"
+  },
+  {
+   "f": 221,
+   "text": "Playing: Stick tilts the board, START pause, B autopilot, ESC title.",
+   "hash": "988401f9"
+  },
+  {
+   "f": 311,
+   "text": "Hold LEFT for a moment...",
+   "hash": "5f1c9bf1"
+  },
+  {
+   "f": 491,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "580cc035"
+  },
+  {
+   "f": 731,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "65449191"
+  }
+ ],
+ "end": {
+  "hash": "33809739"
+ }
+}

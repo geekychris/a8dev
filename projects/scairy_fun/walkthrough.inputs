@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "scairy_fun",
+ "machine": "130xe",
+ "frames": 890,
+ "events": [
+  {
+   "f": 227,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 230,
+   "keys": []
+  },
+  {
+   "f": 380,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 440,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 500,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 560,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 620,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 680,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 740,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 800,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 107,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "8ab13ce5"
+  },
+  {
+   "f": 290,
+   "text": "Playing: FIRE autopilot on/off, stick steers and brakes (takes over), START pauses.",
+   "hash": "5ff90b25"
+  },
+  {
+   "f": 380,
+   "text": "Hold LEFT for a moment...",
+   "hash": "4da99185"
+  },
+  {
+   "f": 560,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "1dfe6a05"
+  },
+  {
+   "f": 800,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "6b701985"
+  }
+ ],
+ "end": {
+  "hash": "482ae525"
+ }
+}

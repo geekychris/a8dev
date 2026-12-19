@@ -25,6 +25,8 @@ Joystick hops (one push = one hop), FIRE or START starts, SELECT chooses the lev
 - frame 304: Fill the home slots at the top.
 - frame 1281: Game over after level 2: FIRE plays again. A careful player gets further.
 
+This is the game's test bot playing about 26 seconds (it crosses the road and river and loses on level 2), not a full playthrough of the game.
+
 ## Tips
 - Hop early and wait for the gap, not the other way round.
 - The recorded walkthrough is a bot's game (the test's bot): it reaches level 2 and then loses its last frog.

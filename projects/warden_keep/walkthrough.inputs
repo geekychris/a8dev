@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "warden_keep",
+ "machine": "130xe",
+ "frames": 820,
+ "events": [
+  {
+   "f": 157,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 160,
+   "keys": []
+  },
+  {
+   "f": 310,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 370,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 430,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 490,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 550,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 610,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 670,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 730,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 37,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "4026318d"
+  },
+  {
+   "f": 220,
+   "text": "Playing: Stick step, FIRE begin, SELECT timed/relaxed, OPTION restart room.",
+   "hash": "f2dd59fd"
+  },
+  {
+   "f": 310,
+   "text": "Hold LEFT for a moment...",
+   "hash": "e84c5535"
+  },
+  {
+   "f": 490,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "0dc57acd"
+  },
+  {
+   "f": 730,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "7170cb3d"
+  }
+ ],
+ "end": {
+  "hash": "7f91b77d"
+ }
+}

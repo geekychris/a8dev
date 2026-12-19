@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "orb_hunter",
+ "machine": "130xe",
+ "frames": 823,
+ "events": [
+  {
+   "f": 160,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 163,
+   "keys": []
+  },
+  {
+   "f": 313,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 373,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 433,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 493,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 553,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 613,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 673,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 733,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 40,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "922dbdc5"
+  },
+  {
+   "f": 223,
+   "text": "Playing: Stick run/jump, FIRE shoot, DOWN roll.",
+   "hash": "52fe59c5"
+  },
+  {
+   "f": 313,
+   "text": "Hold LEFT for a moment...",
+   "hash": "b4ff39a5"
+  },
+  {
+   "f": 493,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "f7aff0e5"
+  },
+  {
+   "f": 733,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "de2dbde5"
+  }
+ ],
+ "end": {
+  "hash": "de2dbde5"
+ }
+}

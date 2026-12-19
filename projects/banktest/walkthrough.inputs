@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "game": "banktest",
+ "machine": "130xe",
+ "frames": 241,
+ "events": [],
+ "captions": [
+  {
+   "f": 31,
+   "text": "This demo needs no input: it runs by itself.",
+   "hash": "f46d39d5"
+  },
+  {
+   "f": 151,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "b91cf165"
+  }
+ ],
+ "end": {
+  "hash": "be48a817"
+ }
+}

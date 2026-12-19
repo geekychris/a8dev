@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "lander_3d",
+ "machine": "130xe",
+ "frames": 1194,
+ "events": [
+  {
+   "f": 531,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 534,
+   "keys": []
+  },
+  {
+   "f": 684,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 744,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 804,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 864,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 924,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 984,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 1044,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 1104,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 411,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "5e490b89"
+  },
+  {
+   "f": 594,
+   "text": "Playing: Stick tips, FIRE thrust, SELECT/OPTION throttle, B autopilot.",
+   "hash": "72f06191"
+  },
+  {
+   "f": 684,
+   "text": "Hold LEFT for a moment...",
+   "hash": "72f06191"
+  },
+  {
+   "f": 864,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "72f06191"
+  },
+  {
+   "f": 1104,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "0871cab9"
+  }
+ ],
+ "end": {
+  "hash": "ab8238b5"
+ }
+}

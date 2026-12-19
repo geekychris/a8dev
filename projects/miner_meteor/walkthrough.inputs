@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "miner_meteor",
+ "machine": "130xe",
+ "frames": 811,
+ "events": [
+  {
+   "f": 148,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 151,
+   "keys": []
+  },
+  {
+   "f": 301,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 361,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 421,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 481,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 541,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 601,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 661,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 721,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 28,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "fcb8bdc5"
+  },
+  {
+   "f": 211,
+   "text": "Playing: Joystick walks, FIRE or UP jumps.",
+   "hash": "6cd1efd5"
+  },
+  {
+   "f": 301,
+   "text": "Hold LEFT for a moment...",
+   "hash": "72aa7225"
+  },
+  {
+   "f": 481,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "53922ba5"
+  },
+  {
+   "f": 721,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "b83135a5"
+  }
+ ],
+ "end": {
+  "hash": "6d009725"
+ }
+}

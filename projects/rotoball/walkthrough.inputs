@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "rotoball",
+ "machine": "130xe",
+ "frames": 1023,
+ "events": [
+  {
+   "f": 360,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 363,
+   "keys": []
+  },
+  {
+   "f": 513,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 573,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 633,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 693,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 753,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 813,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 873,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 933,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 240,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "2b206a75"
+  },
+  {
+   "f": 423,
+   "text": "Playing: Stick drive+strafe, port 2: player 2.",
+   "hash": "59fa2485"
+  },
+  {
+   "f": 513,
+   "text": "Hold LEFT for a moment...",
+   "hash": "40d25771"
+  },
+  {
+   "f": 693,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "5dff3575"
+  },
+  {
+   "f": 933,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "22557101"
+  }
+ ],
+ "end": {
+  "hash": "1b0422f1"
+ }
+}
