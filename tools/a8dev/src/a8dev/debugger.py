@@ -168,7 +168,7 @@ class Debugger:
                 w["hits"] = w.get("hits", 0) + 1
             return {"stop": "watch", "addr": addr, "access": r.get("access"), "value": val,
                     "old": _hex(r.get("old")), "insn_pc": _hex(r.get("insn_pc")),
-                    "symbol": self.emu.symbols.name_of(addr) if addr is not None else None}
+                    "addr_symbol": self.emu.symbols.name_of(addr) if addr is not None else None}
         return {"stop": why}
 
     def go(self, max_frames: int = 500, temp: dict | None = None) -> dict:
