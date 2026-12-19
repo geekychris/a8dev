@@ -23,6 +23,11 @@
                                              the ATR and choose the game from the menu; a game not on the disk
                                              (or "direct") runs on its own, built first if need be. resume: a
                                              headless session free-runs once the game is up
+    /debug                                   the debugger page (?project=dbtest&attach=1)
+    /api/debug/source?project=&file=         a source file named in the project's debug info (repo files only)
+    /api/debug/attach            POST        {"project", "debug": false}: paused session + rewind
+    /disasm                                  the disassembler page
+    /api/disasm/{range,xrefs,annotate,export,coverage}   see docs/DISASSEMBLER.md
     /mcp                                     the MCP server (streamable HTTP)
 """
 from __future__ import annotations
@@ -333,8 +338,165 @@ async def arcade_play(request: Request):
     return ok(out)
 
 
+_STATIC = {"debug.js": "text/javascript", "debug.css": "text/css", "disasm.js": "text/javascript"}
+
+
+async def static(request: Request):
+    name = request.path_params["name"]
+    if name not in _STATIC:
+        return err(f"no static file {name!r}", 404)
+    return FileResponse(WEB / name, media_type=_STATIC[name])
+
+
+async def debug_page(request: Request):
+    return FileResponse(WEB / "debug.html")
+
+
+def _project_program(name: str) -> str | None:
+    """The newest built program of a project, or None. The name must be a real project directory."""
+    if not name or "/" in name or "\\" in name or name.startswith("."):
+        return None
+    if not (ROOT / "projects" / name / "Makefile").exists():
+        return None
+    try:
+        return resolve_program(name)
+    except FileNotFoundError:
+        return None
+
+
+def debug_source(project: str, file: str) -> tuple[dict | None, str | None, int]:
+    """(payload, error, status) for GET /api/debug/source. Only files named in the project's debug info
+    that live inside the repository are ever read: no '..', no absolute paths, no other projects."""
+    from .dbgfile import DbgError, DbgFile
+    from .debugger import resolve_source
+    if not project or not (ROOT / "projects" / project / "Makefile").exists():
+        return None, f"no project {project!r}", 404
+    parts = file.replace("\\", "/").split("/")
+    if not file or ".." in parts or file.startswith(("/", "~")) or "\0" in file:
+        return None, "bad file name (no '..' or absolute paths)", 400
+    prog = _project_program(project)
+    dbgp = Path(prog).with_suffix(".dbg") if prog else None
+    if not dbgp or not dbgp.exists():
+        return None, f"{project} has no debug info (build it first)", 404
+    try:
+        dbg = DbgFile.load(dbgp)
+    except (OSError, DbgError) as ex:
+        return None, str(ex), 404
+    name = dbg._match_file(file)
+    if name is None:
+        return None, f"{file!r} is not a source file of {project}", 404
+    lines = {ln: min(a) for (f, ln), a in dbg._by_line.items() if f == name}
+    p = resolve_source(dbg, prog, name)
+    if p is None:
+        return {"file": name, "text": None, "lines": lines, "missing": True}, None, 200
+    return {"file": name, "text": p.read_text(errors="replace"), "lines": lines, "missing": False}, None, 200
+
+
+async def debug_source_route(request: Request):
+    res, e, status = debug_source(request.query_params.get("project", ""), request.query_params.get("file", ""))
+    return err(e, status) if e else ok(res)
+
+
+async def debug_attach(request: Request):
+    """Boot a project paused in its own session with rewind on. {"project", "debug": false}: debug=true
+    rebuilds it first with DEBUG=1 (-O0: one C line per source line)."""
+    a = await args_of(request)
+    name = a.get("project", "")
+    if not name or not (ROOT / "projects" / name / "Makefile").exists():
+        return err(f"no project {name!r}", 404)
+    built = False
+    if a.get("debug"):
+        r = await run_in_threadpool(_run, [str(ROOT / "bin" / "a8-make"), "-C", str(ROOT / "projects" / name), "DEBUG=1"])
+        if not r["ok"]:
+            return err(f"debug build failed:\n{r['output'][-1500:]}", 500)
+        built = True
+    prog = _project_program(name)
+    if prog is None:
+        return err(f"nothing built for {name} (POST /api/projects/{name}/build)", 404)
+    try:
+        info = await run_in_threadpool(_spawn, prog, False)
+    except ProtocolError as ex:
+        return err(str(ex), 500)
+    out = {"session": info, "built": built}
+    try:
+        out["rewind"] = (await call_json(info["pid"], "rewind_enable", {}))
+    except Exception as ex:      # rewind needs a frame boundary: not fatal
+        out["rewind_error"] = str(ex)
+    return ok(out)
+
+
+async def call_json(pid, cmd: str, args: dict):
+    return await run_in_threadpool(bench.call, pid, cmd, args)
+
+
+async def disasm_page(request: Request):
+    return FileResponse(WEB / "disasm.html")
+
+
+def _disasm_sel(a: dict) -> dict:
+    """The image selector out of request arguments; a `file` must be inside the repo (or its build dir)."""
+    sel = {k: a[k] for k in ("project", "file", "entry", "load", "segment", "live") if a.get(k) not in (None, "")}
+    if sel.get("file"):
+        p = Path(str(sel["file"])).expanduser()
+        p = (p if p.is_absolute() else ROOT / p).resolve()
+        if ROOT.resolve() not in p.parents:
+            raise ValueError("file must be inside the repository")
+        sel["file"] = str(p)
+    return sel
+
+
+def _live_fn(pid):
+    def live():
+        d = bench.call(pid, "memdump", {"space": "ram"})
+        try:
+            cov = bench.call(pid, "coverage", {"action": "take"})
+            d["coverage"] = {"pcs": cov["pcs"]}
+        except Exception:        # coverage off: static only
+            d["coverage"] = None
+        return d
+    return live
+
+
+async def disasm_op(request: Request):
+    from . import disasm
+    op = request.path_params["op"]
+    try:
+        a = await args_of(request)
+        sel = _disasm_sel(a)
+        live = _live_fn(a.get("pid")) if sel.get("live") else None
+        if op == "range":
+            res = await run_in_threadpool(lambda: disasm.op_range(sel, a.get("start"), a.get("end"), a.get("limit", 256), live))
+        elif op == "xrefs":
+            res = await run_in_threadpool(lambda: disasm.op_xrefs(sel, a["addr"], live))
+        elif op == "annotate":
+            if request.method != "POST":
+                return err("annotate needs POST", 405)
+            res = await run_in_threadpool(lambda: disasm.op_annotate(
+                sel, a["addr"], a.get("label"), a.get("comment"), a.get("inline"), a.get("type"), a.get("length", 1), live))
+        elif op == "export":
+            res = await run_in_threadpool(lambda: disasm.op_export(sel, a.get("start"), a.get("end"), bool(a.get("strings")), live))
+        elif op == "coverage":
+            res = await run_in_threadpool(bench.call, a.get("pid"), "coverage", {
+                k: a[k] for k in ("action", "frames", "keep") if k in a})
+        else:
+            return err(f"no such operation {op!r}", 404)
+    except LookupError as ex:
+        return err(str(ex), 404)
+    except (disasm.DisasmError, ValueError, KeyError) as ex:
+        return err(str(ex) if not isinstance(ex, KeyError) else f"missing argument {ex}", 400)
+    except ProtocolError as ex:
+        return err(str(ex), 400)
+    return ok(res)
+
+
 ROUTES = [
     Route("/", index),
+    Route("/disasm", disasm_page),
+    Route("/api/disasm/{op}", disasm_op, methods=["GET", "POST"]),
+    Route("/debug", debug_page),
+    Route("/static/{name}", static),
+    Route("/api/debug/source", debug_source_route),
+    Route("/api/debug/attach", debug_attach, methods=["POST"]),
     Route("/arcade", arcade_page),
     Route("/api/arcade", arcade_list),
     Route("/api/arcade/picture/{game}.png", arcade_picture),

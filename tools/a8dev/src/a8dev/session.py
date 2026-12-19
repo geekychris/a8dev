@@ -26,7 +26,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import debug_commands
+from . import debug_commands, disasm_commands
 from .debugger import Debugger
 from .emu import LOADABLE, Emulator, EmulatorError, repo_root
 try:
@@ -76,6 +76,7 @@ class Session:
     def commands(self):
         table = self._base_commands()
         table.update(debug_commands.commands(self))
+        table.update(disasm_commands.commands(self))
         return table
 
     def _base_commands(self):

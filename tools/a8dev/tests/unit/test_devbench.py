@@ -37,3 +37,44 @@ def test_unknown_session_is_a_client_error(client):
     r = client.post("/api/sessions/999999/select")
     assert 400 <= r.status_code < 500
     assert "error" in r.json()
+
+
+def test_debug_routes_present_and_pages_served(client):
+    paths = [r.path for r in devbench.ROUTES]
+    for p in ("/debug", "/api/debug/source", "/api/debug/attach", "/static/{name}"):
+        assert p in paths
+    r = client.get("/debug")
+    assert r.status_code == 200 and "A8 Debugger" in r.text
+    for n in ("debug.js", "debug.css"):
+        assert client.get(f"/static/{n}").status_code == 200
+    assert client.get("/static/devbench.py").status_code == 404
+
+
+def test_debug_source_rejects_bad_paths(client):
+    for f in ("../../etc/passwd", "/etc/passwd", "src/../../x.c", "~/x"):
+        r = client.get("/api/debug/source", params={"project": "dbtest", "file": f})
+        assert r.status_code == 400, f
+    assert client.get("/api/debug/source", params={"project": "nosuch", "file": "src/main.c"}).status_code == 404
+    assert client.get("/api/debug/source", params={"project": "../x", "file": "src/main.c"}).status_code == 404
+    assert client.get("/api/debug/source", params={"project": "", "file": "a.c"}).status_code == 404
+
+
+def test_debug_source_only_serves_files_named_in_the_dbg(client, tmp_path, monkeypatch):
+    # a built dbtest is needed for the positive case; the negative case needs only the project
+    prog = devbench._project_program("dbtest")
+    if prog is None:
+        pytest.skip("dbtest not built")
+    r = client.get("/api/debug/source", params={"project": "dbtest", "file": "src/main.c"})
+    assert r.status_code == 200 and "fact" in r.json()["text"]
+    assert client.get("/api/debug/source", params={"project": "dbtest", "file": "Makefile"}).status_code == 404
+    assert client.get("/api/debug/source", params={"project": "dbtest", "file": "README.md"}).status_code == 404
+
+
+def test_disasm_routes(client):
+    c = client
+    assert c.get("/disasm").status_code == 200
+    assert c.get("/api/disasm/range").status_code == 400                       # no image chosen
+    assert c.get("/api/disasm/range?file=/etc/passwd").status_code == 400      # outside the repo
+    assert c.get("/api/disasm/range?project=../x").status_code == 400
+    assert c.get("/api/disasm/nope?project=dbtest").status_code in (400, 404)
+    assert c.get("/static/disasm.js").status_code == 200

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A8 Disassembler</title>
+<link rel="stylesheet" href="/static/debug.css">
+<style>
+  #list { font-family: var(--mono); font-size: 12px; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 6px; height: calc(100vh - 150px); overflow: auto; }
+  .it { display: flex; gap: 10px; padding: 0 8px; white-space: pre; }
+  .it:hover { background: color-mix(in srgb, var(--accent2) 10%, transparent); }
+  .it .a { color: var(--accent2); cursor: pointer; width: 42px; } .it .b { color: var(--muted); width: 74px; }
+  .it .x { color: var(--muted); cursor: pointer; margin-left: auto; }
+  .it.data .t { color: #8a5a00; } .it.cur { background: var(--hl); }
+  .lab { padding: 2px 8px 0; font-weight: 700; color: var(--ok); font-family: var(--mono); font-size: 12px; }
+  .cm { padding: 0 8px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  a.tgt { color: var(--accent2); cursor: pointer; text-decoration: underline dotted; }
+  #side { display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>A8 Disassembler</h1>
+  <select id="project" title="project"></select>
+  <select id="segment" title="XEX segment"></select>
+  <input id="start" placeholder="address or symbol" size="14">
+  <button id="go" class="primary">Go</button>
+  <label><input type="checkbox" id="live"> live session</label>
+  <button id="cov" title="run 300 frames of the live session and keep the executed addresses">Capture coverage</button>
+  <button id="exp">Export ca65</button>
+  <span class="status" id="msg"></span><span style="flex:1"></span>
+  <a href="/">DevBench</a> <a href="/debug" id="dbg">Debugger</a>
+</header>
+<main style="grid-template-columns: minmax(0,1fr) 340px">
+  <div><div class="status" id="summary"></div><div id="list"></div></div>
+  <div id="side">
+    <section><h2>Annotate <span class="status" id="aaddr"></span></h2>
+      <div class="row"><input id="a-label" placeholder="label" size="16"><input id="a-inline" placeholder="inline comment" size="18"></div>
+      <div class="row"><input id="a-before" placeholder="comment before" size="30"></div>
+      <div class="row"><select id="a-type"><option value="">(region type)</option><option>code</option><option>byte</option><option>word</option><option>addr</option><option>text</option><option>clear</option></select>
+        <input id="a-len" value="1" size="3"><button id="a-save">Save</button></div></section>
+    <section><h2>Cross references <span class="status" id="xaddr"></span></h2><table class="t" id="xrefs"></table></section>
+    <section><h2>Export</h2><pre id="export" style="max-height:300px"></pre></section>
+  </div>
+</main>
+<script src="/static/disasm.js"></script>
+</body>
+</html>

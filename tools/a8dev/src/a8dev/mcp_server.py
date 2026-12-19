@@ -652,6 +652,86 @@ def emu_source(file: str) -> str:
     return _j(_call("source", file=file))
 
 
+# ================================================================== disassembler
+
+
+def _disasm_call(fn_name: str, project: str, file: str, entry: str, load: str, segment: int, live: bool, *a, **kw):
+    from . import disasm
+    sel = {k: v for k, v in (("project", project), ("file", file), ("entry", entry), ("load", load),
+                             ("segment", segment if segment >= 0 else None), ("live", live or None)) if v not in (None, "")}
+
+    def live_fn():
+        d = _call("memdump", space="ram")
+        try:
+            d["coverage"] = {"pcs": _call("coverage", action="take")["pcs"]}
+        except ValueError:
+            d["coverage"] = None
+        return d
+    try:
+        return getattr(disasm, fn_name)(sel, *a, live=live_fn if live else None, **kw)
+    except disasm.DisasmError as ex:
+        raise ValueError(str(ex)) from None
+
+
+@server.tool()
+def disasm_range(start: str = "", end: str = "", limit: int = 128, project: str = "", file: str = "",
+                 entry: str = "", load: str = "", segment: int = -1, live: bool = False) -> str:
+    """Disassemble a range with labels, comments, xref counts and the code/data split. Image: project=NAME
+    (projects/NAME/build/NAME.xex, symbols and disasm.json annotations), file=PATH (.xex, arcade .atr + entry, raw dump +
+    load) or live=True (the session's RAM and coverage). segment picks a segment of a multi-segment XEX."""
+    r = _disasm_call("op_range", project, file, entry, load, segment, live, start or None, end or None, limit)
+    r.pop("items", None)
+    return _j(r)
+
+
+@server.tool()
+def disasm_xrefs(addr: str, project: str = "", file: str = "", entry: str = "", load: str = "",
+                 segment: int = -1, live: bool = False) -> str:
+    """Who jumps/branches to, reads, writes or points at an address (kinds jsr jmp branch read write rmw ref;
+    offset > 0 = the target is inside that instruction)."""
+    return _j(_disasm_call("op_xrefs", project, file, entry, load, segment, live, addr))
+
+
+@server.tool()
+def disasm_annotate(addr: str, label: str = "", comment: str = "", inline: str = "", type: str = "",
+                    length: int = 1, project: str = "", file: str = "", entry: str = "", load: str = "",
+                    segment: int = -1) -> str:
+    """Name an address, comment it, or mark `length` bytes as code|byte|word|addr|text (clear removes). Saved in
+    projects/NAME/disasm.json. Empty string leaves a field alone; use label='-' / comment='-' / inline='-' to remove."""
+    def f(v):
+        return None if v == "" else ("" if v == "-" else v)
+    return _j(_disasm_call("op_annotate", project, file, entry, load, segment, False, addr,
+                           label=f(label), comment=f(comment), inline=f(inline), type=type or None, length=length))
+
+
+@server.tool()
+def disasm_export(start: str = "", end: str = "", strings: bool = False, project: str = "", file: str = "",
+                  entry: str = "", load: str = "", segment: int = -1, live: bool = False, out_dir: str = "") -> str:
+    """ca65 source + ld65 config for a range (default: the whole segment). `ca65 -o o.o o.s && ld65 -C o.cfg -o o.bin
+    o.o` gives exactly those bytes. out_dir writes out.s / out.cfg there."""
+    return _j(_disasm_call("op_export", project, file, entry, load, segment, live, start or None, end or None,
+                           strings, out_dir=out_dir or None))
+
+
+@server.tool()
+def emu_coverage(action: str = "capture", frames: int = 300, keep: bool = False) -> str:
+    """Executed-instruction coverage of the session (needs the current emulator): action capture (run `frames`
+    frames and report), start, stop, take, clear, status. keep=True merges it into the project's disassembler
+    coverage so disasm_* calls split code from data exactly."""
+    r = _call("coverage", action=action, frames=frames, keep=keep)
+    if isinstance(r.get("pcs"), list) and len(r["pcs"]) > 64:
+        r["pcs"] = r["pcs"][:64] + ["..."]
+    return _j(r)
+
+
+@server.tool()
+def emu_memdump(space: str = "ram") -> str:
+    """Size and project of the 64K memory dump (the bytes themselves are for disasm_* live=True)."""
+    r = _call("memdump", space=space)
+    r.pop("ram", None)
+    return _j(r)
+
+
 @server.tool()
 def emu_save_state(name: str) -> str:
     """Snapshot the machine (Atari800 .a8s; plain names go to build/states/)."""

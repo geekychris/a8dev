@@ -55,6 +55,39 @@ def access(op):
     return "-"
 
 
+# The 151 canonical official opcodes: the documented mnemonic, not the $EB SBC duplicate and
+# NOP only as $EA. Anything else is undocumented and exported as .byte by the disassembler.
+OFFICIAL = frozenset(op for op, (m, _) in enumerate(OPCODES)
+                     if m in DOCUMENTED and op != 0xEB and (m != "NOP" or op == 0xEA))
+assert len(OFFICIAL) == 151
+
+
+def operand_info(op, addr, bytes_):
+    """What an instruction's operand refers to: (kind, target, access).
+
+    kind: 'jsr' | 'jmp' | 'branch' | 'mem' (a data access through the operand) | None;
+    target: 16-bit address (the base address for indexed modes) or None;
+    access: 'R' | 'W' | 'M' | '-'. JMP (ind) reads its pointer: ('mem', ptr, 'R').
+    """
+    m, mode = OPCODES[op]
+    if mode in ("imp", "acc", "imm"):
+        return None, None, "-"
+    lo = bytes_[1] if len(bytes_) > 1 else 0
+    if mode == "rel":
+        return "branch", (addr + 2 + (lo - 256 if lo >= 128 else lo)) & 0xFFFF, "-"
+    if mode in ("zp", "zpx", "zpy", "izx", "izy"):
+        word = lo
+    else:
+        word = lo | ((bytes_[2] if len(bytes_) > 2 else 0) << 8)
+    if m == "JSR":
+        return "jsr", word, "-"
+    if m == "JMP" and mode == "abs":
+        return "jmp", word, "-"
+    if mode == "ind":
+        return "mem", word, "R"
+    return "mem", word, access(op)
+
+
 def disasm_one(read, addr, sym=None):
     """Disassemble one instruction. read(addr) -> byte; sym(addr) -> name or None.
     Returns (size, bytes list, text)."""
