@@ -226,6 +226,28 @@ def cmd_record(a) -> int:
     return 0
 
 
+def cmd_walkthrough(a) -> int:
+    from . import walkthrough as wt
+    try:
+        if a.list or not a.project:
+            for g in wt.catalog():
+                print(f"  {'yes' if g['inputs'] else ' - '} inputs  {'yes' if g['guide'] else ' - '} guide  {g['project']}")
+            return 0
+        if a.record:
+            print(wt.record(a.project))
+            return 0
+        bad = wt.lint_markdown(a.project)
+        for b in bad:
+            print(f"  FAIL WALKTHROUGH.md: {b}")
+        r = wt.replay(a.project, a.runs)
+        for i, run in enumerate(r["runs"]):
+            print(f"  {'PASS' if run['ok'] else 'FAIL'} run {i + 1}: {len(run['checks'])} screen hashes compared")
+        return 0 if r["ok"] and not bad else 1
+    except (wt.WalkthroughError, FileNotFoundError) as ex:
+        print(f"a8 walkthrough: {ex}", file=sys.stderr)
+        return 1
+
+
 def cmd_replay(a) -> int:
     rec = json.loads(Path(a.file).read_text())
     if rec.get("version") == 2:
@@ -395,6 +417,12 @@ def main(argv=None) -> int:
     p.add_argument("-o", "--output", help="screenshot at the end")
     p.add_argument("--runs", type=int, default=1, help="replay N times and require identical hash sequences")
 
+    p = sub.add_parser("walkthrough", help="list / lint / replay / record game walkthroughs")
+    p.add_argument("project", nargs="?")
+    p.add_argument("--list", action="store_true", help="every arcade game and whether it has a walkthrough")
+    p.add_argument("--record", action="store_true", help="play walkthrough_record.py and write walkthrough.inputs")
+    p.add_argument("--runs", type=int, default=2)
+
     p = sub.add_parser("record")
     p.add_argument("program")
     p.add_argument("-o", "--output", default="recording.json")
@@ -447,7 +475,7 @@ def main(argv=None) -> int:
         devbench(a.port, a.host, a.open)
         return 0
     return {"test": cmd_test, "log": cmd_log, "shot": cmd_shot, "ctl": cmd_ctl,
-            "video": cmd_video, "replay": cmd_replay, "record": cmd_record,
+            "video": cmd_video, "replay": cmd_replay, "walkthrough": cmd_walkthrough, "record": cmd_record,
             "sessions": cmd_sessions, "symbols": cmd_symbols}[a.cmd](a)
 
 

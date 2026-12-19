@@ -652,6 +652,42 @@ def emu_source(file: str) -> str:
     return _j(_call("source", file=file))
 
 
+# ================================================================== walkthroughs
+
+
+@server.tool()
+def walkthrough_list() -> str:
+    """The arcade games and whether each has walkthrough.inputs and WALKTHROUGH.md."""
+    from . import walkthrough
+    return _j(walkthrough.catalog())
+
+
+@server.tool()
+def walkthrough_get(project: str) -> str:
+    """A game's captions (frame, text) and its WALKTHROUGH.md guide."""
+    from . import walkthrough
+    try:
+        return _j(walkthrough.summary(project))
+    except walkthrough.WalkthroughError as ex:
+        raise ValueError(str(ex)) from None
+
+
+@server.tool()
+def walkthrough_play(project: str, verify: bool = True) -> str:
+    """Replay a game's walkthrough.inputs in the current session (reloads the game first) and, with verify, compare
+    the screen hash at every caption. Returns the captions reached and the hash checks."""
+    from . import walkthrough
+    try:
+        doc = walkthrough.load(project)
+    except walkthrough.WalkthroughError as ex:
+        raise ValueError(str(ex)) from None
+    s = _s()
+    seen = []
+    drv = walkthrough.SessionDriver(lambda cmd, **a: s.call(cmd, **a))
+    r = walkthrough.play(doc, drv, on_caption=lambda f, t: seen.append({"f": f, "text": t}), verify=verify)
+    return _j({"ok": r["ok"], "captions": seen, "checks": r["checks"]})
+
+
 # ================================================================== disassembler
 
 

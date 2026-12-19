@@ -957,7 +957,6 @@ def export_ca65(an: Analysis, start: int | None = None, end: int | None = None,
     inr = lambda a: start <= a < end                      # noqa: E731
     # label names for in-range item starts
     lab: dict[int, str] = {}
-    starts = {it["addr"] for it in items}
     for it in items:
         a = it["addr"]
         names = an.names_at(a)

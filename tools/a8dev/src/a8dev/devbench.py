@@ -27,6 +27,7 @@
     /api/debug/source?project=&file=         a source file named in the project's debug info (repo files only)
     /api/debug/attach            POST        {"project", "debug": false}: paused session + rewind
     /disasm                                  the disassembler page
+    /api/walkthrough[/{project}], /api/walkthrough/{play,stop,status}   captioned input replays (docs/WALKTHROUGHS.md)
     /api/disasm/{range,xrefs,annotate,export,coverage}   see docs/DISASSEMBLER.md
     /mcp                                     the MCP server (streamable HTTP)
 """
@@ -429,6 +430,90 @@ async def call_json(pid, cmd: str, args: dict):
     return await run_in_threadpool(bench.call, pid, cmd, args)
 
 
+# ---------------------------------------------------------------- walkthroughs
+
+_WT_RUNS: dict[int, dict] = {}          # pid -> {"project", "caption", "frame", "frames", "done", "error", "stop"}
+_WT_LOCK = threading.Lock()
+
+
+async def walkthrough_index(request: Request):
+    from . import walkthrough as wt
+    return ok(wt.catalog())
+
+
+async def walkthrough_get(request: Request):
+    from . import walkthrough as wt
+    try:
+        return ok(wt.summary(request.path_params["project"]))
+    except wt.WalkthroughError as ex:
+        return err(str(ex), 404)
+
+
+def _wt_thread(pid: int, doc: dict, st: dict):
+    from . import walkthrough as wt
+
+    def call(cmd, **a):
+        return bench.call(pid, cmd, a)
+
+    def on_caption(f, text):
+        st.update(caption=text, frame=f)
+    try:
+        call("pause")                           # frames now advance only as the script runs them
+        wt.play(doc, wt.SessionDriver(call, pace=0.02), on_caption=on_caption, verify=False, stop=lambda: st["stop"])
+    except Exception as ex:                     # the session went away, or the emulator failed
+        st["error"] = str(ex)
+    try:
+        call("release")
+        call("resume")                          # hand the game back to the player
+    except Exception:
+        pass
+    st["done"] = True
+
+
+async def walkthrough_play(request: Request):
+    """POST {"project", "pid"}: play the project's walkthrough in that session (it is reloaded first); captions are
+    polled with GET /api/walkthrough/status?pid=N. One run per session at a time."""
+    from . import walkthrough as wt
+    a = await args_of(request)
+    try:
+        pid = int(a["pid"])
+        doc = wt.load(a["project"])
+    except KeyError as ex:
+        return err(f"missing argument {ex}", 400)
+    except (ValueError, TypeError):
+        return err("pid must be a number", 400)
+    except wt.WalkthroughError as ex:
+        return err(str(ex), 404)
+    with _WT_LOCK:
+        cur = _WT_RUNS.get(pid)
+        if cur and not cur["done"]:
+            return err("a walkthrough is already playing in that session", 409)
+        st = {"project": a["project"], "caption": "", "frame": 0, "frames": doc["frames"], "done": False, "error": None,
+              "stop": False}
+        _WT_RUNS[pid] = st
+    threading.Thread(target=_wt_thread, args=(pid, doc, st), daemon=True).start()
+    return ok({"started": True, "frames": doc["frames"]})
+
+
+async def walkthrough_status(request: Request):
+    try:
+        pid = int(request.query_params.get("pid", ""))
+    except ValueError:
+        return err("pid must be a number", 400)
+    st = _WT_RUNS.get(pid)
+    if st is None:
+        return ok({"running": False, "done": True, "caption": "", "frame": 0})
+    return ok({k: v for k, v in st.items() if k != "stop"} | {"running": not st["done"]})
+
+
+async def walkthrough_stop(request: Request):
+    a = await args_of(request)
+    st = _WT_RUNS.get(int(a.get("pid", -1)))
+    if st:
+        st["stop"] = True
+    return ok({"stopped": bool(st)})
+
+
 async def disasm_page(request: Request):
     return FileResponse(WEB / "disasm.html")
 
@@ -492,6 +577,11 @@ async def disasm_op(request: Request):
 ROUTES = [
     Route("/", index),
     Route("/disasm", disasm_page),
+    Route("/api/walkthrough", walkthrough_index),
+    Route("/api/walkthrough/status", walkthrough_status),
+    Route("/api/walkthrough/play", walkthrough_play, methods=["POST"]),
+    Route("/api/walkthrough/stop", walkthrough_stop, methods=["POST"]),
+    Route("/api/walkthrough/{project}", walkthrough_get),
     Route("/api/disasm/{op}", disasm_op, methods=["GET", "POST"]),
     Route("/debug", debug_page),
     Route("/static/{name}", static),

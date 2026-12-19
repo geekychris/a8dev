@@ -78,3 +78,13 @@ def test_disasm_routes(client):
     assert c.get("/api/disasm/range?project=../x").status_code == 400
     assert c.get("/api/disasm/nope?project=dbtest").status_code in (400, 404)
     assert c.get("/static/disasm.js").status_code == 200
+
+
+def test_walkthrough_routes(client):
+    r = client.get("/api/walkthrough")
+    assert r.status_code == 200 and any(g["project"] == "rock_blaster" for g in r.json())
+    assert client.get("/api/walkthrough/no_such_game").status_code == 404
+    assert client.get("/api/walkthrough/status?pid=abc").status_code == 400
+    assert client.get("/api/walkthrough/status?pid=1").json()["done"] is True
+    assert client.post("/api/walkthrough/play", json={"project": "rock_blaster"}).status_code == 400
+    assert client.post("/api/walkthrough/play", json={"project": "nope", "pid": 1}).status_code == 404

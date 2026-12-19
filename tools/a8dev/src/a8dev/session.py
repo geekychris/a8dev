@@ -106,6 +106,7 @@ class Session:
                              e.record_input(action, self._rel(path) if path else None, from_reset),
                              "record_input(action=start|stop|save|status, path?, from_reset=false): "
                              "record agent + window input and per-frame hashes"),
+            "frame_hash": (lambda: {"hash": e.frame_hash()}, "frame_hash(): the emulator's FNV hash of the frame buffer"),
             "screen_hash": (lambda layer="screen": {"md5": e.screen_hash(layer)}, "screen_hash(layer=screen)"),
             "record_video": (lambda path, frames=100, every=1, scale=1, layer="screen":
                              e.record_video(self._rel(path), frames, every, scale, layer),
