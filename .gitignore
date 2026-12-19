@@ -8,3 +8,5 @@ __pycache__/
 /dist/
 *.atr.tmp
 sdk/boot/build/
+/.ci-tools/
+/.pip-cache/

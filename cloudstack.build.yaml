@@ -1,0 +1,18 @@
+# Jenkins pr-check for a8dev (Linux, no GUI, no Docker).
+#
+# Runs in CI: the headless Python unit tests (tools/a8dev/tests/unit: ATR images,
+# symbols, 6502 disassembler, arcade catalog, DevBench REST routes, MCP tool
+# registry) and a build of projects/hello with a cc65 built from the pinned
+# commit (scripts/lib.sh CC65_COMMIT), with the resulting XEX validated.
+#
+# NOT run in CI: the patched Atari800 emulator build and every test that drives
+# it (tools/a8dev/tests/test_*.py, projects/*/test.py, ./a8 selftest), the Docker
+# toolchain image, MADS-only projects and the SDL window build. The pr-check pods
+# have no Docker and the emulator needs autotools/zlib headers.
+stack: python-library
+commands:
+  setup: bash scripts/ci-setup.sh
+  verify: . .venv/bin/activate && python -m pytest -q tools/a8dev/tests/unit && export A8_NATIVE=1 PATH="$PWD/.ci-tools/cc65/bin:$PATH" CC65_HOME="$PWD/.ci-tools/cc65/share/cc65" && rm -rf projects/hello/build && bin/a8-make -C projects/hello && python -c "from a8dev.atr import check_xex; d=open('projects/hello/build/hello.xex','rb').read(); check_xex(d,'hello.xex'); print('hello.xex ok,', len(d), 'bytes')"
+environment:
+  env: {TZ: UTC}
+  capabilities: [python-3, cpp-toolchain, git-tools]
