@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "boing_twist",
+ "machine": "130xe",
+ "frames": 864,
+ "events": [
+  {
+   "f": 201,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 204,
+   "keys": []
+  },
+  {
+   "f": 354,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 414,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 474,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 534,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 594,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 654,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 714,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 774,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 81,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "922dbdc5"
+  },
+  {
+   "f": 264,
+   "text": "Playing: Stick: band + twist, FIRE flips, SELECT undo, OPTION peek.",
+   "hash": "d61b0dfb"
+  },
+  {
+   "f": 354,
+   "text": "Hold LEFT for a moment...",
+   "hash": "d61b0dfb"
+  },
+  {
+   "f": 534,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "cbbf3755"
+  },
+  {
+   "f": 774,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "fdada875"
+  }
+ ],
+ "end": {
+  "hash": "89ff38a5"
+ }
+}

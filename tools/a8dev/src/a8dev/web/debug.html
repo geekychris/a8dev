@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A8 Debugger</title>
+<link rel="stylesheet" href="/static/debug.css">
+</head>
+<body>
+<header>
+  <h1>A8 Debugger</h1>
+  <select id="project" title="project"></select>
+  <label title="rebuild with DEBUG=1 (-O0): C lines map one to one"><input type="checkbox" id="debugbuild"> debug build</label>
+  <button id="attach" class="primary">Attach</button>
+  <select id="session" title="or pick an existing session"></select>
+  <span class="status" id="msg"></span>
+  <span style="flex:1"></span>
+  <a href="/">DevBench</a> <a href="/arcade">Arcade</a> <a href="/disasm" id="disasmlink">Disassembler</a>
+</header>
+<div id="toolbar">
+  <button id="btn-run" title="free-run until a stop">Run</button>
+  <button id="btn-pause" disabled>Pause</button>
+  <span class="sep"></span>
+  <button id="btn-into" title="one instruction">Step instr</button>
+  <button id="btn-over" title="step over a JSR">Step over</button>
+  <button id="btn-out" title="run until the function returns">Step out</button>
+  <span class="sep"></span>
+  <button id="btn-lineinto" title="next source line, into calls">Line into</button>
+  <button id="btn-lineover" title="next source line, over calls">Line over</button>
+  <button id="btn-runto" title="run to the line you clicked">Run to cursor</button>
+  <button id="btn-frames" title="run N frames">Run N frames</button><input id="frames" value="10" size="3">
+  <span class="sep"></span>
+  <button id="btn-rev" title="step back one instruction">Back instr</button>
+  <button id="btn-revframe" title="step back one frame">Back frame</button>
+  <span class="status" id="stat"></span>
+</div>
+<main>
+  <div>
+    <section>
+      <h2>Source <select id="files"></select> <span class="status" id="srcnote"></span></h2>
+      <div id="src"></div>
+    </section>
+    <section>
+      <h2>Disassembly</h2>
+      <pre id="dis"></pre>
+    </section>
+    <section>
+      <h2>Memory</h2>
+      <div class="row">
+        <input id="mem-addr" placeholder="symbol or $addr" value="">
+        <input id="mem-len" value="128" size="4">
+        <button id="mem-go">Show</button>
+        <input id="mem-poke" placeholder="hex bytes to write" size="14"><button id="mem-write">Poke</button>
+        <span class="status" id="mem-sym"></span>
+      </div>
+      <pre id="mem-dump"></pre>
+    </section>
+    <section>
+      <h2>Hardware</h2>
+      <div class="row tabs" id="hwtabs">
+        <button data-hw="antic" class="on">ANTIC</button><button data-hw="gtia">GTIA</button>
+        <button data-hw="pokey">POKEY</button><button data-hw="pia">PIA / banks</button>
+        <button id="hw-refresh">Refresh</button>
+      </div>
+      <div id="inspect"></div>
+    </section>
+  </div>
+  <div>
+    <section><h2>Screen</h2><img id="screen" alt="emulator screen"></section>
+    <section><h2>Registers</h2><div id="regs" class="mono"></div></section>
+    <section><h2>Call stack</h2><div id="callstack"></div><div id="cstack" class="status"></div></section>
+    <section>
+      <h2>Watch expressions</h2>
+      <div class="row"><input id="watch-expr" placeholder="e.g. word(result) + 1" style="flex:1"><button id="watch-add">Add</button></div>
+      <table class="t" id="watches"></table>
+    </section>
+    <section>
+      <h2>Breakpoints</h2>
+      <div class="row">
+        <input id="bp-addr" placeholder="symbol or $addr" size="14">
+        <input id="bp-cond" placeholder="condition (optional)" size="18">
+        <button id="bp-add">Break</button>
+      </div>
+      <div class="row">
+        <input id="wp-addr" placeholder="watch addr" size="12">
+        <input id="wp-len" value="1" size="2">
+        <select id="wp-mode"><option>w</option><option>r</option><option>rw</option></select>
+        <input id="wp-val" placeholder="value" size="5">
+        <button id="wp-add">Watch</button>
+        <button id="bp-clear">Delete all</button>
+      </div>
+      <table class="t" id="bps"></table>
+    </section>
+    <section><h2>Stack ($100 from S)</h2><pre id="stack"></pre></section>
+    <section><h2>Guest log</h2><pre id="log"></pre></section>
+  </div>
+</main>
+<script src="/static/debug.js"></script>
+</body>
+</html>

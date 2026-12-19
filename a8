@@ -48,6 +48,7 @@ case "$cmd" in
   devbench|ctl|sessions)
            need_a8dev; exec "$A8DEV" "$cmd" "$@" ;;
   replay)  need_a8dev; need_emu; exec "$A8DEV" replay "$@" ;;
+  walkthrough) need_a8dev; need_emu; exec "$A8DEV" walkthrough "$@" ;;
   arcade)  need_a8dev; need_emu; exec "$A8DEV" arcade "$@" ;;
   run|serve|log|shot|symbols|video|record)
            need_a8dev; need_emu

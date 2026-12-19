@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "nova_defense",
+ "machine": "130xe",
+ "frames": 825,
+ "events": [
+  {
+   "f": 162,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 165,
+   "keys": []
+  },
+  {
+   "f": 315,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 375,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 435,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 495,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 555,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 615,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 675,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 735,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 42,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "922dbdc5"
+  },
+  {
+   "f": 225,
+   "text": "Playing: Joystick left/right moves, FIRE shoots.",
+   "hash": "4105cb6d"
+  },
+  {
+   "f": 315,
+   "text": "Hold LEFT for a moment...",
+   "hash": "b06e51fd"
+  },
+  {
+   "f": 495,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "a63fc74d"
+  },
+  {
+   "f": 735,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "661d9c7d"
+  }
+ ],
+ "end": {
+  "hash": "2c90d8fd"
+ }
+}

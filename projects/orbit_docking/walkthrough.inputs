@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "orbit_docking",
+ "machine": "130xe",
+ "frames": 987,
+ "events": [
+  {
+   "f": 324,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 327,
+   "keys": []
+  },
+  {
+   "f": 477,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 537,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 597,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 657,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 717,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 777,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 837,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 897,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 204,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "e91ebda5"
+  },
+  {
+   "f": 387,
+   "text": "Playing: Stick moves across, FIRE+stick in/out and roll (W S A D), START pause, B autopilot.",
+   "hash": "d97edc5d"
+  },
+  {
+   "f": 477,
+   "text": "Hold LEFT for a moment...",
+   "hash": "a469ef9d"
+  },
+  {
+   "f": 657,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "42d29095"
+  },
+  {
+   "f": 897,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "d51723dd"
+  }
+ ],
+ "end": {
+  "hash": "c145bd35"
+ }
+}

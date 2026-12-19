@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "bullion_dash",
+ "machine": "130xe",
+ "frames": 831,
+ "events": [
+  {
+   "f": 168,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 171,
+   "keys": []
+  },
+  {
+   "f": 321,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 381,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 441,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 501,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 561,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 621,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 681,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 741,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 48,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "922dbdc5"
+  },
+  {
+   "f": 231,
+   "text": "Playing: Joystick runs/climbs, FIRE+LEFT/RIGHT digs, E editor.",
+   "hash": "06089115"
+  },
+  {
+   "f": 321,
+   "text": "Hold LEFT for a moment...",
+   "hash": "06089115"
+  },
+  {
+   "f": 501,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "dcce6945"
+  },
+  {
+   "f": 741,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "cee30a95"
+  }
+ ],
+ "end": {
+  "hash": "f6ba90f5"
+ }
+}

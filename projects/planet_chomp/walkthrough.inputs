@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "game": "planet_chomp",
+ "machine": "130xe",
+ "frames": 928,
+ "events": [
+  {
+   "f": 205,
+   "keys": [
+    "START"
+   ]
+  },
+  {
+   "f": 208,
+   "keys": []
+  },
+  {
+   "f": 358,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 448,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 538,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 628,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 718,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 808,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 898,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 115,
+   "text": "The title screen. Press START to play.",
+   "hash": "059c99c5"
+  },
+  {
+   "f": 298,
+   "text": "Eat every crumb on the little planet.",
+   "hash": "d539b4f9"
+  },
+  {
+   "f": 358,
+   "text": "The stick steers; you keep going until you pick a new way.",
+   "hash": "d539b4f9"
+  },
+  {
+   "f": 538,
+   "text": "Spooks chase you. Keep moving and use the corners.",
+   "hash": "ad550935"
+  }
+ ],
+ "end": {
+  "hash": "788954ad"
+ }
+}

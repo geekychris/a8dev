@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "spectral_keep",
+ "machine": "130xe",
+ "frames": 918,
+ "events": [
+  {
+   "f": 255,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 258,
+   "keys": []
+  },
+  {
+   "f": 408,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 468,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 528,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 588,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 648,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 708,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 768,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 828,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 135,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "bb1b3631"
+  },
+  {
+   "f": 318,
+   "text": "Playing: Stick walk, FIRE jump, OPTION pause; title: up/down keep, FIRE start.",
+   "hash": "922dbdc5"
+  },
+  {
+   "f": 408,
+   "text": "Hold LEFT for a moment...",
+   "hash": "bfdcf265"
+  },
+  {
+   "f": 588,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "d302f50d"
+  },
+  {
+   "f": 828,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "3f58f7fd"
+  }
+ ],
+ "end": {
+  "hash": "83ec3805"
+ }
+}

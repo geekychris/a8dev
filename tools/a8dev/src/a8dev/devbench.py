@@ -23,6 +23,12 @@
                                              the ATR and choose the game from the menu; a game not on the disk
                                              (or "direct") runs on its own, built first if need be. resume: a
                                              headless session free-runs once the game is up
+    /debug                                   the debugger page (?project=dbtest&attach=1)
+    /api/debug/source?project=&file=         a source file named in the project's debug info (repo files only)
+    /api/debug/attach            POST        {"project", "debug": false}: paused session + rewind
+    /disasm                                  the disassembler page
+    /api/walkthrough[/{project}], /api/walkthrough/{play,stop,status}   captioned input replays (docs/WALKTHROUGHS.md)
+    /api/disasm/{range,xrefs,annotate,export,coverage}   see docs/DISASSEMBLER.md
     /mcp                                     the MCP server (streamable HTTP)
 """
 from __future__ import annotations
@@ -39,6 +45,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
+from . import disasm
 from .control import ProtocolError, SessionClient, list_sessions
 from .emu import repo_root
 from .session import resolve_program
@@ -156,16 +163,30 @@ def _run(cmd, timeout=1800):
     return {"ok": r.returncode == 0, "exit": r.returncode, "output": (r.stdout + r.stderr)[-20000:]}
 
 
+def _valid_project(name) -> bool:
+    """A project name is a plain directory name: letters, digits, '_' and '-' only. Never a path."""
+    return isinstance(name, str) and bool(disasm.PROJECT_RE.match(name)) and "\0" not in name
+
+
+def _project_dir(name) -> Path | None:
+    """ROOT/projects/<name> when the name is valid and it has a Makefile, else None."""
+    if not _valid_project(name):
+        return None
+    d = ROOT / "projects" / name
+    return d if (d / "Makefile").exists() else None
+
+
 async def build(request: Request):
     name = request.path_params["name"]
-    if not (ROOT / "projects" / name / "Makefile").exists():
+    d = _project_dir(name)
+    if d is None:
         return err(f"no project {name}", 404)
-    return ok(await run_in_threadpool(_run, [str(ROOT / "bin" / "a8-make"), "-C", str(ROOT / "projects" / name)]))
+    return ok(await run_in_threadpool(_run, [str(ROOT / "bin" / "a8-make"), "-C", str(d)]))
 
 
 async def test(request: Request):
     name = request.path_params["name"]
-    if not (ROOT / "projects" / name / "Makefile").exists():
+    if _project_dir(name) is None:
         return err(f"no project {name}", 404)
     return ok(await run_in_threadpool(_run, [str(ROOT / "a8"), "test", name]))
 
@@ -333,8 +354,252 @@ async def arcade_play(request: Request):
     return ok(out)
 
 
+_STATIC = {"debug.js": "text/javascript", "debug.css": "text/css", "disasm.js": "text/javascript"}
+
+
+async def static(request: Request):
+    name = request.path_params["name"]
+    if name not in _STATIC:
+        return err(f"no static file {name!r}", 404)
+    return FileResponse(WEB / name, media_type=_STATIC[name])
+
+
+async def debug_page(request: Request):
+    return FileResponse(WEB / "debug.html")
+
+
+def _project_program(name: str) -> str | None:
+    """The newest built program of a project, or None. The name must be a real project directory."""
+    if _project_dir(name) is None:
+        return None
+    try:
+        return resolve_program(name)
+    except FileNotFoundError:
+        return None
+
+
+def debug_source(project: str, file: str) -> tuple[dict | None, str | None, int]:
+    """(payload, error, status) for GET /api/debug/source. Only files named in the project's debug info
+    that live inside the repository are ever read: no '..', no absolute paths, no other projects."""
+    from .dbgfile import DbgError, DbgFile
+    from .debugger import resolve_source
+    if _project_dir(project) is None:
+        return None, f"no project {project!r}", 404
+    parts = file.replace("\\", "/").split("/")
+    if not file or ".." in parts or file.startswith(("/", "~")) or "\0" in file:
+        return None, "bad file name (no '..' or absolute paths)", 400
+    prog = _project_program(project)
+    dbgp = Path(prog).with_suffix(".dbg") if prog else None
+    if not dbgp or not dbgp.exists():
+        return None, f"{project} has no debug info (build it first)", 404
+    try:
+        dbg = DbgFile.load(dbgp)
+    except (OSError, DbgError) as ex:
+        return None, str(ex), 404
+    name = dbg._match_file(file)
+    if name is None:
+        return None, f"{file!r} is not a source file of {project}", 404
+    lines = {ln: min(a) for (f, ln), a in dbg._by_line.items() if f == name}
+    p = resolve_source(dbg, prog, name)
+    if p is None:
+        return {"file": name, "text": None, "lines": lines, "missing": True}, None, 200
+    return {"file": name, "text": p.read_text(errors="replace"), "lines": lines, "missing": False}, None, 200
+
+
+async def debug_source_route(request: Request):
+    res, e, status = debug_source(request.query_params.get("project", ""), request.query_params.get("file", ""))
+    return err(e, status) if e else ok(res)
+
+
+async def debug_attach(request: Request):
+    """Boot a project paused in its own session with rewind on. {"project", "debug": false}: debug=true
+    rebuilds it first with DEBUG=1 (-O0: one C line per source line)."""
+    a = await args_of(request)
+    name = a.get("project", "")
+    pdir = _project_dir(name)
+    if pdir is None:
+        return err(f"no project {name!r}", 404)
+    built = False
+    if a.get("debug"):
+        r = await run_in_threadpool(_run, [str(ROOT / "bin" / "a8-make"), "-C", str(pdir), "DEBUG=1"])
+        if not r["ok"]:
+            return err(f"debug build failed:\n{r['output'][-1500:]}", 500)
+        built = True
+    prog = _project_program(name)
+    if prog is None:
+        return err(f"nothing built for {name} (POST /api/projects/{name}/build)", 404)
+    try:
+        info = await run_in_threadpool(_spawn, prog, False)
+    except ProtocolError as ex:
+        return err(str(ex), 500)
+    out = {"session": info, "built": built}
+    try:
+        out["rewind"] = (await call_json(info["pid"], "rewind_enable", {}))
+    except Exception as ex:      # rewind needs a frame boundary: not fatal
+        out["rewind_error"] = str(ex)
+    return ok(out)
+
+
+async def call_json(pid, cmd: str, args: dict):
+    return await run_in_threadpool(bench.call, pid, cmd, args)
+
+
+# ---------------------------------------------------------------- walkthroughs
+
+_WT_RUNS: dict[int, dict] = {}          # pid -> {"project", "caption", "frame", "frames", "done", "error", "stop"}
+_WT_LOCK = threading.Lock()
+
+
+async def walkthrough_index(request: Request):
+    from . import walkthrough as wt
+    return ok(wt.catalog())
+
+
+async def walkthrough_get(request: Request):
+    from . import walkthrough as wt
+    try:
+        return ok(wt.summary(request.path_params["project"]))
+    except wt.WalkthroughError as ex:
+        return err(str(ex), 404)
+
+
+def _wt_thread(pid: int, doc: dict, st: dict):
+    from . import walkthrough as wt
+
+    def call(cmd, **a):
+        return bench.call(pid, cmd, a)
+
+    def on_caption(f, text):
+        st.update(caption=text, frame=f)
+    try:
+        call("pause")                           # frames now advance only as the script runs them
+        wt.play(doc, wt.SessionDriver(call, pace=0.02), on_caption=on_caption, verify=False, stop=lambda: st["stop"])
+    except Exception as ex:                     # the session went away, or the emulator failed
+        st["error"] = str(ex)
+    try:
+        call("release")
+        call("resume")                          # hand the game back to the player
+    except Exception:
+        pass
+    st["done"] = True
+
+
+async def walkthrough_play(request: Request):
+    """POST {"project", "pid"}: play the project's walkthrough in that session (it is reloaded first); captions are
+    polled with GET /api/walkthrough/status?pid=N. One run per session at a time."""
+    from . import walkthrough as wt
+    a = await args_of(request)
+    try:
+        pid = int(a["pid"])
+        doc = wt.load(a["project"])
+    except KeyError as ex:
+        return err(f"missing argument {ex}", 400)
+    except (ValueError, TypeError):
+        return err("pid must be a number", 400)
+    except wt.WalkthroughError as ex:
+        return err(str(ex), 404)
+    with _WT_LOCK:
+        cur = _WT_RUNS.get(pid)
+        if cur and not cur["done"]:
+            return err("a walkthrough is already playing in that session", 409)
+        st = {"project": a["project"], "caption": "", "frame": 0, "frames": doc["frames"], "done": False, "error": None,
+              "stop": False}
+        _WT_RUNS[pid] = st
+    threading.Thread(target=_wt_thread, args=(pid, doc, st), daemon=True).start()
+    return ok({"started": True, "frames": doc["frames"]})
+
+
+async def walkthrough_status(request: Request):
+    try:
+        pid = int(request.query_params.get("pid", ""))
+    except ValueError:
+        return err("pid must be a number", 400)
+    st = _WT_RUNS.get(pid)
+    if st is None:
+        return ok({"running": False, "done": True, "caption": "", "frame": 0})
+    return ok({k: v for k, v in st.items() if k != "stop"} | {"running": not st["done"]})
+
+
+async def walkthrough_stop(request: Request):
+    a = await args_of(request)
+    st = _WT_RUNS.get(int(a.get("pid", -1)))
+    if st:
+        st["stop"] = True
+    return ok({"stopped": bool(st)})
+
+
+async def disasm_page(request: Request):
+    return FileResponse(WEB / "disasm.html")
+
+
+def _disasm_sel(a: dict) -> dict:
+    """The image selector out of request arguments; a `file` must be inside the repo (or its build dir)."""
+    sel = {k: a[k] for k in ("project", "file", "entry", "load", "segment", "live") if a.get(k) not in (None, "")}
+    if sel.get("file"):
+        p = Path(str(sel["file"])).expanduser()
+        p = (p if p.is_absolute() else ROOT / p).resolve()
+        if ROOT.resolve() not in p.parents:
+            raise ValueError("file must be inside the repository")
+        sel["file"] = str(p)
+    return sel
+
+
+def _live_fn(pid):
+    def live():
+        d = bench.call(pid, "memdump", {"space": "ram"})
+        try:
+            cov = bench.call(pid, "coverage", {"action": "take"})
+            d["coverage"] = {"pcs": cov["pcs"]}
+        except Exception:        # coverage off: static only
+            d["coverage"] = None
+        return d
+    return live
+
+
+async def disasm_op(request: Request):
+    op = request.path_params["op"]
+    try:
+        a = await args_of(request)
+        sel = _disasm_sel(a)
+        live = _live_fn(a.get("pid")) if sel.get("live") else None
+        if op == "range":
+            res = await run_in_threadpool(lambda: disasm.op_range(sel, a.get("start"), a.get("end"), a.get("limit", 256), live))
+        elif op == "xrefs":
+            res = await run_in_threadpool(lambda: disasm.op_xrefs(sel, a["addr"], live))
+        elif op == "annotate":
+            if request.method != "POST":
+                return err("annotate needs POST", 405)
+            res = await run_in_threadpool(lambda: disasm.op_annotate(
+                sel, a["addr"], a.get("label"), a.get("comment"), a.get("inline"), a.get("type"), a.get("length", 1), live))
+        elif op == "export":
+            res = await run_in_threadpool(lambda: disasm.op_export(sel, a.get("start"), a.get("end"), bool(a.get("strings")), live))
+        elif op == "coverage":
+            res = await run_in_threadpool(bench.call, a.get("pid"), "coverage", {
+                k: a[k] for k in ("action", "frames", "keep") if k in a})
+        else:
+            return err(f"no such operation {op!r}", 404)
+    except LookupError as ex:
+        return err(str(ex), 404)
+    except (disasm.DisasmError, ValueError, KeyError) as ex:
+        return err(str(ex) if not isinstance(ex, KeyError) else f"missing argument {ex}", 400)
+    except ProtocolError as ex:
+        return err(str(ex), 400)
+    return ok(res)
+
+
 ROUTES = [
     Route("/", index),
+    Route("/disasm", disasm_page),
+    Route("/api/walkthrough", walkthrough_index),
+    Route("/api/walkthrough/status", walkthrough_status),
+    Route("/api/walkthrough/play", walkthrough_play, methods=["POST"]),
+    Route("/api/walkthrough/stop", walkthrough_stop, methods=["POST"]),
+    Route("/api/walkthrough/{project}", walkthrough_get),
+    Route("/api/disasm/{op}", disasm_op, methods=["GET", "POST"]),
+    Route("/debug", debug_page),
+    Route("/static/{name}", static),
+    Route("/api/debug/source", debug_source_route),
+    Route("/api/debug/attach", debug_attach, methods=["POST"]),
     Route("/arcade", arcade_page),
     Route("/api/arcade", arcade_list),
     Route("/api/arcade/picture/{game}.png", arcade_picture),
@@ -352,6 +617,45 @@ ROUTES = [
     Route("/api/sessions/{pid:int}/cmd/{command}", run_cmd, methods=["GET", "POST"]),
     Route("/api/screen.png", screen_png),
     Route("/api/cmd/{command}", run_cmd, methods=["GET", "POST"]),
+]
+
+
+_SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+_LOOPBACK = ("localhost", "127.0.0.1", "[::1]")
+
+
+def _same_origin(request: Request) -> bool:
+    """True when there is no Origin header (curl, MCP clients, scripts) or it names this server."""
+    origin = request.headers.get("origin")
+    if origin is None:
+        return True
+    from urllib.parse import urlsplit
+    try:
+        netloc = urlsplit(origin).netloc
+    except ValueError:
+        return False
+    host = request.headers.get("host", "")
+    if netloc and netloc == host:
+        return True
+    oh, _, op = netloc.rpartition(":")
+    hh, _, hp = host.rpartition(":")
+    return bool(op) and op == hp and oh in _LOOPBACK and hh in _LOOPBACK
+
+
+def guard_post(fn):
+    """Refuse cross-origin state-changing requests (a web page POSTing to the local DevBench)."""
+    async def wrapper(request: Request):
+        if request.method not in _SAFE_METHODS and not _same_origin(request):
+            return err("cross-origin request refused", 403)
+        return await fn(request)
+    wrapper.__name__ = getattr(fn, "__name__", "guarded")
+    return wrapper
+
+
+ROUTES = [
+    Route(r.path, guard_post(r.endpoint), methods=sorted(r.methods or ["GET"]), name=r.name)
+    if r.methods and (r.methods - {"GET", "HEAD", "OPTIONS"}) else r
+    for r in ROUTES
 ]
 
 

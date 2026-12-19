@@ -86,9 +86,10 @@ details summary { cursor: pointer; font-weight: 600; }
         <button data-k="OPTION">OPTION</button><button data-k="FIRE">FIRE</button></div>
       <div class="row">
         <button id="pause">Pause</button><button id="reset">Restart</button>
-        <button id="stopp">Stop</button><a id="dbg" href="/" target="_blank" rel="noopener">Debug it in the DevBench</a>
+        <button id="stopp">Stop</button><button id="watch" title="replay the recorded, captioned walkthrough in this session">Watch walkthrough</button><a id="dbg" href="/debug" target="_blank" rel="noopener">Debug it (source, breakpoints, rewind)</a>
       </div>
       <div class="status" id="pstat"></div>
+      <div id="wtcap" class="status" style="display:none;font-size:15px;font-weight:600;padding:6px 10px;background:#222;color:#ffd;border-radius:4px"></div>
     </div>
   </section>
   <h2 class="sec" id="gamesh">Games</h2>
@@ -140,8 +141,9 @@ function card(g) {
       <h3><span class="t"></span><span class="badge ${cls}">${label}</span></h3>
       <p class="desc"></p><div class="controls"></div><div class="note"></div><div class="problem"></div>
       <div class="row"><button class="primary here">Play here</button>
-      <button class="win">Play in a window</button></div>
+      <button class="win">Play in a window</button> <a class="dbglink" target="_blank" rel="noopener">Debug</a></div>
     </div>`;
+  el.querySelector('.dbglink').href = '/debug?project=' + encodeURIComponent(g.project) + '&attach=1';
   picture(el, g);
   el.querySelector('.t').textContent = g.title;
   el.querySelector('.desc').textContent = g.description;
@@ -157,7 +159,8 @@ function otherRow(g) {
   el.className = 'other';
   el.dataset.search = `${g.title} ${g.project} ${g.description}`.toLowerCase();
   el.innerHTML = `<div><b class="t"></b> <span class="badge"></span><div class="why"></div></div>
-    <div class="row"><button class="here">Run here</button></div>`;
+    <div class="row"><button class="here">Run here</button> <a class="dbglink" target="_blank" rel="noopener">Debug</a></div>`;
+  el.querySelector('.dbglink').href = '/debug?project=' + encodeURIComponent(g.project) + '&attach=1';
   el.querySelector('.t').textContent = g.project;
   const [cls, label] = MACHINE[g.machine] || ['', g.machine];
   el.querySelector('.badge').className = 'badge ' + cls;
@@ -215,6 +218,7 @@ function startPlayer(g, r) {
   paused = false; $('#pause').textContent = 'Pause';
   $('#player').classList.add('on');
   $('#ptitle').textContent = g.title;
+  $('#dbg').href = '/debug?project=' + encodeURIComponent(g.project) + (r.via === 'direct' ? '&pid=' + r.session.pid : '&attach=1');
   $('#pcontrols').textContent = g.controls || '';
   $('#pstat').textContent = `session ${r.session.pid} · ${r.via === 'menu' ? 'started from the arcade menu' : 'running on its own'}`
     + (r.started === false ? ' · its ready line did not show' : '');
@@ -222,6 +226,28 @@ function startPlayer(g, r) {
   $('#player').scrollIntoView({behavior: 'smooth', block: 'start'});
   $('#scr').focus({preventScroll: true});
 }
+let wtTimer = 0;
+$('#watch').onclick = async () => {
+  if (!cur) return;
+  const pid = cur.pid, cap = $('#wtcap');
+  if ($('#watch').dataset.on) {                       // second click stops it
+    await api('/api/walkthrough/stop', {pid}, 'POST').catch(() => {});
+    return;
+  }
+  try { await api('/api/walkthrough/play', {project: cur.game.project, pid}, 'POST'); }
+  catch (ex) { $('#pstat').textContent = /no walkthrough/.test(ex.message) ? `${cur.game.title} has no walkthrough yet` : ex.message; return; }
+  $('#watch').textContent = 'Stop walkthrough'; $('#watch').dataset.on = '1'; cap.style.display = '';
+  clearInterval(wtTimer);
+  wtTimer = setInterval(async () => {
+    let r;
+    try { r = await api('/api/walkthrough/status?pid=' + pid); } catch { r = {done: true}; }
+    cap.textContent = r.error ? 'walkthrough failed: ' + r.error : (r.caption || '');
+    if (r.done) {
+      clearInterval(wtTimer); delete $('#watch').dataset.on; $('#watch').textContent = 'Watch walkthrough';
+      if (!r.error) setTimeout(() => { cap.style.display = 'none'; }, 4000);
+    }
+  }, 300);
+};
 $('#stopp').onclick = async () => { await stopCurrent(); $('#player').classList.remove('on'); msg('stopped'); };
 $('#pause').onclick = async () => {
   if (!cur) return;

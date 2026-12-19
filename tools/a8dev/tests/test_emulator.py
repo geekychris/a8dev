@@ -282,6 +282,47 @@ def test_debugger(e, prog):
     check("... and stays jammed", r["why"] == "cpu_jam" and r["frames"] == 0, str(r))
 
 
+def test_trace_cov(prog):
+    section("trace and coverage (RETROKIT-11)")
+    with Emulator() as e:
+        e.load(prog)
+        e.run_until("emutest: ready", 300)
+        check("emulator has trace/cov", e.has_trace())
+        # the trace ring equals the single-step sequence
+        e.trace_enable(True, True)
+        seq = []
+        for _ in range(12):
+            seq.append(e.regs()["PC"])
+            e.stepi(1)
+        tr = e.trace_take(13)
+        check("trace ring equals the stepi sequence", [pc for pc, _ in tr][:12] == seq, f"{tr[:12]} vs {seq}")
+        check("trace cycles increase", all(b[1] > a[1] for a, b in zip(tr, tr[1:])))
+        e.trace_enable(False, False)
+        # the coverage bitmap equals the PCs seen by single-stepping
+        e.cov_enable(True, True)
+        seen = set()
+        for _ in range(200):
+            seen.add(e.regs()["PC"])
+            e.stepi(1)
+        got = e.cov_get()
+        check("cov bitmap equals single-stepped PCs", seen <= got and len(got) <= len(seen) + 1,
+              f"{len(seen)} stepped, {len(got)} covered")
+        e.cov_enable(False)
+    # enabling them changes nothing the guest can see: per-frame hashes are identical
+    hashes = []
+    for on in (False, True):
+        with Emulator() as e:
+            e.load(prog)
+            e.run_until("emutest: ready", 300)
+            e.raw("hash action=on")
+            if on:
+                e.trace_enable(True, True)
+                e.cov_enable(True, True)
+            e.run(60)
+            hashes.append(e.raw("hash action=get"))
+    check("per-frame hashes unchanged with trace and cov on", hashes[0] == hashes[1])
+
+
 def test_memory(e, prog):
     section("memory, banks, hardware registers")
     boot(e, prog)
@@ -553,6 +594,7 @@ def main():
             test_screen(e, prog, tmp)
             test_states(e, prog, tmp)
             test_replay(e, prog, tmp)
+        test_trace_cov(prog)
         test_machines(prog)
         test_projects()
         if os.environ.get("A8_TEST_WINDOW"):

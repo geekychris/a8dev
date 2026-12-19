@@ -684,9 +684,18 @@ static void recount_bp(void)
 		}
 }
 
+/* PC coverage bitmap and execution trace ring (cov / trace commands). Both are
+   off by default; while off the CPU hook flag is not touched, so speed and
+   behaviour are unchanged. */
+#define TRACE_MAX 8192
+static unsigned char cov_map[8192];
+static int cov_on = 0, trace_on = 0;
+static struct { UWORD pc; unsigned long long cyc; } trace_ring[TRACE_MAX];
+static unsigned long trace_total = 0;
+
 static void update_cpu_check(void)
 {
-	A8H_cpu_check = run.active && (pend.active || run.steps >= 0 || run.over || run.to || run.at >= 0
+	A8H_cpu_check = run.active && (pend.active || cov_on || trace_on || run.steps >= 0 || run.over || run.to || run.at >= 0
 	                               || (!run.nobreak && (n_bp > 0 || n_wp > 0)));
 }
 
@@ -2243,9 +2252,89 @@ static void cmd_quit(int ci, args_t *a)
 	exit(0);
 }
 
+/* Stopped inside the CPU hook, the instruction about to run has not been seen
+   by the hook since cov/trace came on: note it, so a run that starts here
+   covers/records it too. */
+static void note_current(int cov, int trace)
+{
+	UWORD pc = CPU_regPC;
+	unsigned long long now;
+	unsigned long last;
+	if (!in_cpu)
+		return;
+	if (cov)
+		cov_map[pc >> 3] |= (unsigned char) (1 << (pc & 7));
+	if (trace) {
+		now = (unsigned long long) cycles_now();
+		last = (trace_total + TRACE_MAX - 1) % TRACE_MAX;
+		if (!trace_total || trace_ring[last].pc != pc || trace_ring[last].cyc != now) {
+			trace_ring[trace_total % TRACE_MAX].pc = pc;
+			trace_ring[trace_total % TRACE_MAX].cyc = now;
+			trace_total++;
+		}
+	}
+}
+
+static void cmd_cov(int ci, args_t *a)
+{
+	sbuf b = { NULL, 0, 0 };
+	int i, n = 0;
+	if (arg_bool(a, "clear", 0))
+		memset(cov_map, 0, sizeof(cov_map));
+	if (arg(a, "on")) {
+		int was = cov_on;
+		cov_on = arg_bool(a, "on", 0);
+		if (cov_on && !was)
+			note_current(1, 0);
+	}
+	for (i = 0; i < 65536; i++)
+		n += (cov_map[i >> 3] >> (i & 7)) & 1;
+	sb_addf(&b, "OK on=%d count=%d", cov_on, n);
+	if (arg_bool(a, "get", 0)) {
+		sb_addf(&b, " map=");
+		for (i = 0; i < (int) sizeof(cov_map); i++)
+			sb_addf(&b, "%02x", cov_map[i]);
+	}
+	reply_sb(ci, &b);
+	free(b.s);
+	update_cpu_check();
+}
+
+static void cmd_trace(int ci, args_t *a)
+{
+	sbuf b = { NULL, 0, 0 };
+	long long take = arg_num_def(a, "take", 0);
+	unsigned long n, first, i;
+	if (arg_bool(a, "clear", 0))
+		trace_total = 0;
+	if (arg(a, "on")) {
+		int was = trace_on;
+		trace_on = arg_bool(a, "on", 0);
+		if (trace_on && !was)
+			note_current(0, 1);
+	}
+	n = trace_total < TRACE_MAX ? trace_total : TRACE_MAX;
+	sb_addf(&b, "OK on=%d total=%lu", trace_on, trace_total);
+	if (take > 0) {
+		if ((unsigned long) take < n)
+			n = (unsigned long) take;
+		first = trace_total - n;
+		sb_addf(&b, " entries=");
+		for (i = 0; i < n; i++) {
+			unsigned long k = (first + i) % TRACE_MAX;
+			sb_addf(&b, i ? ",%04x:%llu" : "%04x:%llu", trace_ring[k].pc, trace_ring[k].cyc);
+		}
+	}
+	reply_sb(ci, &b);
+	free(b.s);
+	update_cpu_check();
+}
+
 static void cmd_help(int ci, args_t *a);
 
 static const cmd_t commands[] = {
+	{ "cov", cmd_cov, 0, "[on=0/1] [clear=1] [get=1]: PC coverage bitmap (8 KiB, hex) of executed instruction starts" },
+	{ "trace", cmd_trace, 0, "[on=0/1] [clear=1] [take=N]: ring of the last 8192 instructions as pc:cycle" },
 	{ "status", cmd_status, 0, "mode, position, registers, log end, last_stop" },
 	{ "run", cmd_run, 0, "frames=N [steps=N] [over] [to=ADDR] [until=HEX since=OFF] [until_signal] [nobreak]" },
 	{ "pause", cmd_pause, 0, "stop free-running at the next frame boundary" },
@@ -2410,6 +2499,18 @@ void A8H_CpuHook(void)
 		return;
 	}
 	in_cpu = 1;
+	if (cov_on)
+		cov_map[pc >> 3] |= (unsigned char) (1 << (pc & 7));
+	if (trace_on) {
+		unsigned long long now = (unsigned long long) cycles_now();
+		unsigned long last = (trace_total + TRACE_MAX - 1) % TRACE_MAX;
+		/* a stop-then-resume shows the same instruction twice: keep one */
+		if (!trace_total || trace_ring[last].pc != pc || trace_ring[last].cyc != now) {
+			trace_ring[trace_total % TRACE_MAX].pc = pc;
+			trace_ring[trace_total % TRACE_MAX].cyc = now;
+			trace_total++;
+		}
+	}
 	if (pend.active) {
 		char r[16];
 		snprintf(r, sizeof(r), "%s", pend.reason);

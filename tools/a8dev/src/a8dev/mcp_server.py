@@ -561,6 +561,214 @@ def emu_backtrace(items: int = 8) -> str:
 
 
 @server.tool()
+def emu_step_out(max_frames: int = 500) -> str:
+    """Run until the current function returns to its caller (recursion-safe). Stops early at
+    breakpoints (conditions honoured) and watchpoints."""
+    return _j(_call("step_out", max_frames=max_frames))
+
+
+@server.tool()
+def emu_step_line(mode: str = "into") -> str:
+    """Run to the next C/asm source line (mode into | over). Needs the program's .dbg
+    (built with -g, which project.mk always does); `line` in the result is file:line."""
+    return _j(_call("step_line", mode=mode))
+
+
+@server.tool()
+def emu_run_to_line(file: str, line: int, max_frames: int = 500) -> str:
+    """Run to a source line (file as in emu_debug_state source_files, e.g. src/main.c)."""
+    return _j(_call("run_to_line", file=file, line=line, max_frames=max_frames))
+
+
+@server.tool()
+def emu_break_line(file: str, line: int, toggle: bool = False) -> str:
+    """Breakpoint on a source line (file as in the .dbg, e.g. src/main.c); toggle=True removes it."""
+    return _j(_call("break_line", file=file, line=line, toggle=toggle))
+
+
+@server.tool()
+def emu_break_if(addr: str, condition: str = "") -> str:
+    """Breakpoint at addr that only stops when an expression is true, e.g. 'a == 3 && byte(counter) > 9'
+    (registers a x y sp pc p, flags fz fc fn fv, byte(e) word(e) *e, symbols, + - * / % << >> & | ^ ! == < > && ||)."""
+    return _j(_call("break_if", addr=addr, condition=condition or None))
+
+
+@server.tool()
+def emu_watch_ex(addr: str, length: int = 1, mode: str = "w", value: str = "") -> str:
+    """Watchpoint with mode w, r or rw and an optional byte value filter (stop only when that value
+    is written/read). emu_continue stops with addr, access, value, old and insn_pc."""
+    return _j(_call("watch_ex", addr=addr, length=length, mode=mode, value=value or None))
+
+
+@server.tool()
+def emu_watch_expr(expr: str = "", remove: bool = False) -> str:
+    """Add (or remove) a watch expression, evaluated at every stop; returns all of them with values."""
+    return _j(_call("watch_expr", expr=expr or None, remove=remove))
+
+
+@server.tool()
+def emu_eval(expr: str) -> str:
+    """Evaluate an expression now (registers, symbols, byte()/word()), e.g. 'word(result) + 1'."""
+    return _j(_call("eval", expr=expr))
+
+
+@server.tool()
+def emu_rewind_enable(on: bool = True) -> str:
+    """Keep frame snapshots (every 5 frames) so emu_rewind can step backwards. Run/continue/step
+    keep the history; writing memory/registers, input, load and reset clear it."""
+    return _j(_call("rewind_enable", on=on))
+
+
+@server.tool()
+def emu_rewind(unit: str = "instruction", count: int = 1) -> str:
+    """Step back `count` instructions or frames (unit instruction | frame): restores a snapshot and
+    replays deterministically. Needs emu_rewind_enable and history."""
+    return _j(_call("rewind", unit=unit, count=count))
+
+
+@server.tool()
+def emu_rewind_status() -> str:
+    """Rewind history: snapshots, bytes, oldest/newest frame."""
+    return _j(_call("rewind_status"))
+
+
+@server.tool()
+def emu_debug_state() -> str:
+    """One call for the debugger view: registers, source file:line, function, best-effort call stack,
+    cc65 C-stack locals, disassembly at PC, breakpoints/watchpoints, watch expressions, rewind status."""
+    return _j(_call("debug_state"))
+
+
+@server.tool()
+def emu_hw_inspect() -> str:
+    """The custom chips decoded: ANTIC display list (mode lines, LMS, DLI), DMACTL, GTIA players/missiles/
+    priority, POKEY channels (frequency, volume, AUDCTL), PIA/PORTB banking."""
+    return _j(_call("hw_inspect"))
+
+
+@server.tool()
+def emu_source(file: str) -> str:
+    """Text of a source file from the debug info plus its line->address map (missing: true if not on disk)."""
+    return _j(_call("source", file=file))
+
+
+# ================================================================== walkthroughs
+
+
+@server.tool()
+def walkthrough_list() -> str:
+    """The arcade games and whether each has walkthrough.inputs and WALKTHROUGH.md."""
+    from . import walkthrough
+    return _j(walkthrough.catalog())
+
+
+@server.tool()
+def walkthrough_get(project: str) -> str:
+    """A game's captions (frame, text) and its WALKTHROUGH.md guide."""
+    from . import walkthrough
+    try:
+        return _j(walkthrough.summary(project))
+    except walkthrough.WalkthroughError as ex:
+        raise ValueError(str(ex)) from None
+
+
+@server.tool()
+def walkthrough_play(project: str, verify: bool = True) -> str:
+    """Replay a game's walkthrough.inputs in the current session (reloads the game first) and, with verify, compare
+    the screen hash at every caption. Returns the captions reached and the hash checks."""
+    from . import walkthrough
+    try:
+        doc = walkthrough.load(project)
+    except walkthrough.WalkthroughError as ex:
+        raise ValueError(str(ex)) from None
+    s = _s()
+    seen = []
+    drv = walkthrough.SessionDriver(lambda cmd, **a: s.call(cmd, **a))
+    r = walkthrough.play(doc, drv, on_caption=lambda f, t: seen.append({"f": f, "text": t}), verify=verify)
+    return _j({"ok": r["ok"], "captions": seen, "checks": r["checks"]})
+
+
+# ================================================================== disassembler
+
+
+def _disasm_call(fn_name: str, project: str, file: str, entry: str, load: str, segment: int, live: bool, *a, **kw):
+    from . import disasm
+    sel = {k: v for k, v in (("project", project), ("file", file), ("entry", entry), ("load", load),
+                             ("segment", segment if segment >= 0 else None), ("live", live or None)) if v not in (None, "")}
+
+    def live_fn():
+        d = _call("memdump", space="ram")
+        try:
+            d["coverage"] = {"pcs": _call("coverage", action="take")["pcs"]}
+        except ValueError:
+            d["coverage"] = None
+        return d
+    try:
+        return getattr(disasm, fn_name)(sel, *a, live=live_fn if live else None, **kw)
+    except disasm.DisasmError as ex:
+        raise ValueError(str(ex)) from None
+
+
+@server.tool()
+def disasm_range(start: str = "", end: str = "", limit: int = 128, project: str = "", file: str = "",
+                 entry: str = "", load: str = "", segment: int = -1, live: bool = False) -> str:
+    """Disassemble a range with labels, comments, xref counts and the code/data split. Image: project=NAME
+    (projects/NAME/build/NAME.xex, symbols and disasm.json annotations), file=PATH (.xex, arcade .atr + entry, raw dump +
+    load) or live=True (the session's RAM and coverage). segment picks a segment of a multi-segment XEX."""
+    r = _disasm_call("op_range", project, file, entry, load, segment, live, start or None, end or None, limit)
+    r.pop("items", None)
+    return _j(r)
+
+
+@server.tool()
+def disasm_xrefs(addr: str, project: str = "", file: str = "", entry: str = "", load: str = "",
+                 segment: int = -1, live: bool = False) -> str:
+    """Who jumps/branches to, reads, writes or points at an address (kinds jsr jmp branch read write rmw ref;
+    offset > 0 = the target is inside that instruction)."""
+    return _j(_disasm_call("op_xrefs", project, file, entry, load, segment, live, addr))
+
+
+@server.tool()
+def disasm_annotate(addr: str, label: str = "", comment: str = "", inline: str = "", type: str = "",
+                    length: int = 1, project: str = "", file: str = "", entry: str = "", load: str = "",
+                    segment: int = -1) -> str:
+    """Name an address, comment it, or mark `length` bytes as code|byte|word|addr|text (clear removes). Saved in
+    projects/NAME/disasm.json. Empty string leaves a field alone; use label='-' / comment='-' / inline='-' to remove."""
+    def f(v):
+        return None if v == "" else ("" if v == "-" else v)
+    return _j(_disasm_call("op_annotate", project, file, entry, load, segment, False, addr,
+                           label=f(label), comment=f(comment), inline=f(inline), type=type or None, length=length))
+
+
+@server.tool()
+def disasm_export(start: str = "", end: str = "", strings: bool = False, project: str = "", file: str = "",
+                  entry: str = "", load: str = "", segment: int = -1, live: bool = False, out_dir: str = "") -> str:
+    """ca65 source + ld65 config for a range (default: the whole segment). `ca65 -o o.o o.s && ld65 -C o.cfg -o o.bin
+    o.o` gives exactly those bytes. out_dir writes out.s / out.cfg there."""
+    return _j(_disasm_call("op_export", project, file, entry, load, segment, live, start or None, end or None,
+                           strings, out_dir=out_dir or None))
+
+
+@server.tool()
+def emu_coverage(action: str = "capture", frames: int = 300, keep: bool = False) -> str:
+    """Executed-instruction coverage of the session (needs the current emulator): action capture (run `frames`
+    frames and report), start, stop, take, clear, status. keep=True merges it into the project's disassembler
+    coverage so disasm_* calls split code from data exactly."""
+    r = _call("coverage", action=action, frames=frames, keep=keep)
+    if isinstance(r.get("pcs"), list) and len(r["pcs"]) > 64:
+        r["pcs"] = r["pcs"][:64] + ["..."]
+    return _j(r)
+
+
+@server.tool()
+def emu_memdump(space: str = "ram") -> str:
+    """Size and project of the 64K memory dump (the bytes themselves are for disasm_* live=True)."""
+    r = _call("memdump", space=space)
+    r.pop("ram", None)
+    return _j(r)
+
+
+@server.tool()
 def emu_save_state(name: str) -> str:
     """Snapshot the machine (Atari800 .a8s; plain names go to build/states/)."""
     return _j(_call("save_state", path=name))

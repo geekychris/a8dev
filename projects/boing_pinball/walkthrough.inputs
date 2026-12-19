@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "boing_pinball",
+ "machine": "130xe",
+ "frames": 851,
+ "events": [
+  {
+   "f": 188,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 191,
+   "keys": []
+  },
+  {
+   "f": 341,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 401,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 461,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 521,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 581,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 641,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 701,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 761,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 68,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "34bd82d5"
+  },
+  {
+   "f": 251,
+   "text": "Playing: Stick left/right flippers, down+release plunger, up nudge, START.",
+   "hash": "11a677ad"
+  },
+  {
+   "f": 341,
+   "text": "Hold LEFT for a moment...",
+   "hash": "35656135"
+  },
+  {
+   "f": 521,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "4e636eed"
+  },
+  {
+   "f": 761,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "90acd6c5"
+  }
+ ],
+ "end": {
+  "hash": "fd85ed8d"
+ }
+}

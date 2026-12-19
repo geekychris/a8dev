@@ -49,6 +49,7 @@ pre { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 
   <button id="build">Build</button>
   <button id="test">Test</button>
   <button id="stop">Stop session</button>
+  <a href="/debug" id="debuglink" title="source-level debugger: breakpoints, stepping, call stack, rewind" style="color: var(--accent2); font-weight: 600">Debug</a>
   <a href="/arcade" title="every game with its picture and Play buttons" style="color: #fff; background: var(--accent2); padding: 5px 10px; border-radius: 5px; text-decoration: none; font-weight: 600">Arcade: play the games</a>
   <span class="status" id="msg"></span>
 </header>
@@ -139,9 +140,9 @@ async function refresh() {
   $("log").textContent = lg.text.split("\n").slice(-200).join("\n");
   $("log").scrollTop = 1e9;
   const r = await cmd("regs");
-  $("regs").textContent = ["PC","SP","AF","BC","DE","HL","IX","IY","AF'","BC'","DE'","HL'"].map(k =>
-    `${k.padEnd(4)} ${(r[k] ?? 0).toString(16).toUpperCase().padStart(4, "0")}`).join("\n") +
-    `\nF    ${r.FLAGS}\nIM ${r.IM}  IFF ${r.IFF}` + (r.pc_symbol ? `\n${r.pc_symbol}` : "");
+  $("regs").textContent = [["PC", 4], ["A", 2], ["X", 2], ["Y", 2], ["S", 2], ["P", 2]].map(([k, n]) =>
+    `${k.padEnd(3)} $${(r[k] ?? 0).toString(16).toUpperCase().padStart(n, "0")}`).join("\n") +
+    `\nFLG ${r.FLAGS}` + (r.pc_symbol ? `\n${r.pc_symbol}` : "");
   $("dis").textContent = (await cmd("disasm", {addr: "pc", count: 12})).listing;
 }
 async function act(fn) { if (busy) return; busy = true; await guard(async () => { await fn(); await refresh(); }); busy = false; }
@@ -179,7 +180,8 @@ $("send").onclick = () => act(async () => {
 });
 $("cmd").onkeydown = $("args").onkeydown = (e) => { if (e.key === "Enter") $("send").click(); };
 setInterval(() => { if ($("live").checked && !busy) act(async () => {}); }, 400);
-guard(async () => { await loadProjects(); await refresh(); });
+$("projects").onchange = () => { $("debuglink").href = "/debug?project=" + $("projects").value; };
+guard(async () => { await loadProjects(); $("projects").onchange(); await refresh(); });
 </script>
 </body>
 </html>

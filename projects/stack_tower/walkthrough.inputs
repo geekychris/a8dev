@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "stack_tower",
+ "machine": "130xe",
+ "frames": 1101,
+ "events": [
+  {
+   "f": 438,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 441,
+   "keys": []
+  },
+  {
+   "f": 591,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 651,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 711,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 771,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 831,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 891,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 951,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 1011,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 318,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "f51247b5"
+  },
+  {
+   "f": 501,
+   "text": "Playing: Stick turns/rotates/drops, FIRE hard drop, SELECT hold, OPTION rotate back.",
+   "hash": "edca6ded"
+  },
+  {
+   "f": 591,
+   "text": "Hold LEFT for a moment...",
+   "hash": "9d653971"
+  },
+  {
+   "f": 771,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "fac749cd"
+  },
+  {
+   "f": 1011,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "e9eca71d"
+  }
+ ],
+ "end": {
+  "hash": "d4d5c931"
+ }
+}

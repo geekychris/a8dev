@@ -1291,6 +1291,48 @@ class Emulator:
         return {"breakpoints": [{**b, "hits": hits.get(i, 0)} for i, b in self._bps.items()],
                 "watchpoints": [{**w, "hits": hits.get(i, 0)} for i, w in self._watches.items()]}
 
+    # ---------------------------------------------------- trace and coverage (RETROKIT-11)
+
+    def _need_cmd(self, cmd: str, **kw) -> dict:
+        try:
+            return self._kv(cmd + "".join(f" {k}={_q(v)}" for k, v in kw.items()))
+        except ProtocolError as ex:
+            if "unknown command" in str(ex):
+                raise EmulatorError(f"emulator too old: it has no {cmd.split()[0]!r} command "
+                                    f"(rebuild it: ./a8 setup, or scripts/build-emulator.sh)") from None
+            raise
+
+    def has_trace(self) -> bool:
+        """True if the running emulator has the trace/cov commands."""
+        try:
+            self._need_cmd("trace")
+            return True
+        except EmulatorError:
+            return False
+
+    def trace_enable(self, on: bool = True, clear: bool = True) -> dict:
+        """Record every instruction start (pc, cycle) in a ring of 8192."""
+        r = self._need_cmd("trace", on=int(bool(on)), **({"clear": 1} if clear else {}))
+        return {"on": r["on"] == "1", "total": int(r["total"])}
+
+    def trace_take(self, n: int = 64) -> list[tuple[int, int]]:
+        """The last `n` recorded instructions, oldest first: [(pc, cycle), ...]."""
+        r = self._need_cmd("trace", take=int(n))
+        return [(int(a, 16), int(c)) for a, _, c in (x.partition(":") for x in r.get("entries", "").split(",") if x)]
+
+    def trace_total(self) -> int:
+        return int(self._need_cmd("trace")["total"])
+
+    def cov_enable(self, on: bool = True, clear: bool = False) -> dict:
+        r = self._need_cmd("cov", on=int(bool(on)), **({"clear": 1} if clear else {}))
+        return {"on": r["on"] == "1", "count": int(r["count"])}
+
+    def cov_get(self) -> set[int]:
+        """Every address an instruction started at since coverage was enabled."""
+        r = self._need_cmd("cov", get=1)
+        m = bytes.fromhex(r["map"])
+        return {i * 8 + b for i, v in enumerate(m) if v for b in range(8) if v >> b & 1}
+
     def backtrace(self, items: int = 8) -> list[dict]:
         """Best effort: return addresses on the 6502 stack. A word is a return
         address if the three bytes before its target are a JSR; each entry gives

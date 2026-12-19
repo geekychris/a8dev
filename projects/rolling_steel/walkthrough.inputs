@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "rolling_steel",
+ "machine": "130xe",
+ "frames": 919,
+ "events": [
+  {
+   "f": 256,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 259,
+   "keys": []
+  },
+  {
+   "f": 409,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 469,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 529,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 589,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 649,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 709,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 769,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 829,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 136,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "ab0efcf5"
+  },
+  {
+   "f": 319,
+   "text": "Playing: Stick roll, FIRE start, up/down course, B autopilot.",
+   "hash": "8a52b7b5"
+  },
+  {
+   "f": 409,
+   "text": "Hold LEFT for a moment...",
+   "hash": "b244dcd5"
+  },
+  {
+   "f": 589,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "ab406cb5"
+  },
+  {
+   "f": 829,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "95a88ef5"
+  }
+ ],
+ "end": {
+  "hash": "95965f15"
+ }
+}

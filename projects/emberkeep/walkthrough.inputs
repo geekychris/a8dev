@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "emberkeep",
+ "machine": "130xe",
+ "frames": 821,
+ "events": [
+  {
+   "f": 158,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 161,
+   "keys": []
+  },
+  {
+   "f": 311,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 371,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 431,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 491,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 551,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 611,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 671,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 731,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 38,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "8a61d355"
+  },
+  {
+   "f": 221,
+   "text": "Playing: Stick walk, FIRE begin.",
+   "hash": "e349bcbd"
+  },
+  {
+   "f": 311,
+   "text": "Hold LEFT for a moment...",
+   "hash": "d3e92cc5"
+  },
+  {
+   "f": 491,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "9893eb6d"
+  },
+  {
+   "f": 731,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "c51e92bd"
+  }
+ ],
+ "end": {
+  "hash": "b2154b9d"
+ }
+}

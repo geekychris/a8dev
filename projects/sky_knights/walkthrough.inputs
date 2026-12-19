@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "game": "sky_knights",
+ "machine": "130xe",
+ "frames": 829,
+ "events": [
+  {
+   "f": 166,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 169,
+   "keys": []
+  },
+  {
+   "f": 319,
+   "keys": [
+    "LEFT"
+   ]
+  },
+  {
+   "f": 379,
+   "keys": [
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 439,
+   "keys": [
+    "UP"
+   ]
+  },
+  {
+   "f": 499,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 559,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 619,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 679,
+   "keys": [
+    "DOWN"
+   ]
+  },
+  {
+   "f": 739,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 46,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "da63a6d5"
+  },
+  {
+   "f": 229,
+   "text": "Playing: Stick fly, FIRE flap, port 2: player 2.",
+   "hash": "a578f33d"
+  },
+  {
+   "f": 319,
+   "text": "Hold LEFT for a moment...",
+   "hash": "db36c2b5"
+  },
+  {
+   "f": 499,
+   "text": "...then combine a direction with FIRE.",
+   "hash": "56fc02b5"
+  },
+  {
+   "f": 739,
+   "text": "That is the tour. Re-record to follow a different line.",
+   "hash": "4a19160d"
+  }
+ ],
+ "end": {
+  "hash": "90c6d34d"
+ }
+}

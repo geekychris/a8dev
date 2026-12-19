@@ -1,0 +1,84 @@
+{
+ "version": 1,
+ "game": "rock_blaster",
+ "machine": "130xe",
+ "frames": 853,
+ "events": [
+  {
+   "f": 190,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 193,
+   "keys": []
+  },
+  {
+   "f": 313,
+   "keys": [
+    "LEFT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 403,
+   "keys": [
+    "RIGHT",
+    "FIRE"
+   ]
+  },
+  {
+   "f": 523,
+   "keys": [
+    "UP",
+    "RIGHT"
+   ]
+  },
+  {
+   "f": 583,
+   "keys": [
+    "FIRE"
+   ]
+  },
+  {
+   "f": 823,
+   "keys": []
+  }
+ ],
+ "captions": [
+  {
+   "f": 70,
+   "text": "The title screen. Press FIRE to start.",
+   "hash": "fcb8bdc5"
+  },
+  {
+   "f": 253,
+   "text": "Your ship sits in the middle. Rocks drift in from the edges.",
+   "hash": "df97d9a5"
+  },
+  {
+   "f": 313,
+   "text": "Hold LEFT to turn the ship, and FIRE to shoot.",
+   "hash": "67622e05"
+  },
+  {
+   "f": 403,
+   "text": "Turn the other way and keep firing: big rocks split in two.",
+   "hash": "8805f505"
+  },
+  {
+   "f": 523,
+   "text": "UP thrusts. The ship keeps drifting, so brake by turning round.",
+   "hash": "debd2d85"
+  },
+  {
+   "f": 583,
+   "text": "Clear the whole wave to reach a faster one.",
+   "hash": "16822a45"
+  }
+ ],
+ "end": {
+  "hash": "1c175e05"
+ }
+}

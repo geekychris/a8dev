@@ -20,6 +20,7 @@ AltirraOS ROMs) that we can script deterministically.
 ./a8 serve <project>        # headless paused session (prints ports)
 ./a8 ctl <cmd> key=value    # remote-control the newest session (./a8 ctl help)
 ./a8 new <name>             # from sdk/template
+./a8 walkthrough [<game>] [--record|--list]   # captioned input replay per game (docs/WALKTHROUGHS.md)
 ./a8 selftest               # build + test everything (do this before saying "done");
                             # fails if a test changed a tracked file (write output to build/)
 ./a8 doctor                 # environment problems
@@ -55,6 +56,11 @@ Debugging: `emu_break("main")` (C names: `main` or `_main`), `emu_continue(max_f
 `emu_backtrace`, `emu_read_mem(offset, bank=N)` (130XE banks 0..3, mapped or not),
 `emu_memory_map` (PORTB), `emu_hw` (chip registers), `emu_read_mem(addr, space="ram")` (RAM under the
 ROMs), `emu_run_until_signal` (a8_done/a8_fail/a8_signal), `emu_run_to_addr`, `emu_console("START")`. `emu_cmd("help")` lists every session command.
+Source level (needs the program's .dbg, always built): `emu_debug_state` (regs, file:line, call stack, C locals),
+`emu_step_line`, `emu_step_out`, `emu_break_line(file, line)`, `emu_break_if(addr, cond)`, `emu_watch_ex(addr, len,
+mode, value)`, `emu_watch_expr`, `emu_rewind_enable` + `emu_rewind(unit, count)`, `emu_hw_inspect` (ANTIC display list,
+GTIA, POKEY, PIA decoded). Web: `/debug?project=<p>&attach=1`. docs/DEBUGGER.md.
+Disassembler: `/disasm`, `disasm_range|xrefs|annotate|export`, `emu_coverage` (docs/DISASSEMBLER.md). Walkthroughs: `walkthrough_list|get|play`.
 Details: docs/mcp.md, docs/emulator-harness.md.
 
 - Frames are 1/50 s of guest time (PAL 130XE by default).

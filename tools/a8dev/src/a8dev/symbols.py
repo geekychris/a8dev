@@ -118,21 +118,37 @@ class Symbols:
                 return s["name"]
         return None
 
+    @staticmethod
+    def _named(n: str) -> bool:
+        return not (n[:1] == "L" and n[1:].isalnum() and any(c.isdigit() for c in n[1:])
+                    or "@" in n or n.startswith("__"))
+
+    def _name_index(self):
+        """Sorted (addresses, names) per preference class, rebuilt when symbols are added."""
+        key = len(self.addr)
+        if getattr(self, "_nx_key", None) != key:
+            idx = []
+            for pick in (self._named, lambda n: True):
+                best: dict[int, str] = {}
+                for n, a in self.addr.items():                # same tie rule as the old linear scan:
+                    if not pick(n):                           # the first name wins, a later "_name" replaces it
+                        continue
+                    cur = best.get(a)
+                    if cur is None or n.startswith("_"):
+                        best[a] = n
+                addrs = sorted(best)
+                idx.append((addrs, [best[x] for x in addrs]))
+            self._nx, self._nx_key = idx, key
+        return self._nx
+
     def name_of(self, addr: int) -> str | None:
         """Nearest symbol at or below addr, as name or name+0xN. Public and
         named labels win over cc65's local labels (L0012, @loop)."""
-        def named(n):
-            return not (n[:1] == "L" and n[1:].isalnum() and any(c.isdigit() for c in n[1:])
-                        or "@" in n or n.startswith("__"))
-        for pick in (named, lambda n: True):
-            best = None
-            for n, a in self.addr.items():
-                if a > addr or addr - a > 0x1000 or not pick(n):
-                    continue
-                if best is None or a > best[1] or (a == best[1] and n.startswith("_")):
-                    best = (n, a)
-            if best:
-                n, a = best
+        import bisect
+        for addrs, names in self._name_index():
+            i = bisect.bisect_right(addrs, addr) - 1
+            if i >= 0 and addr - addrs[i] <= 0x1000:
+                a, n = addrs[i], names[i]
                 return n if addr == a else f"{n}+0x{addr - a:x}"
         return None
 
