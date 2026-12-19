@@ -45,6 +45,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
+from . import disasm
 from .control import ProtocolError, SessionClient, list_sessions
 from .emu import repo_root
 from .session import resolve_program
@@ -162,16 +163,30 @@ def _run(cmd, timeout=1800):
     return {"ok": r.returncode == 0, "exit": r.returncode, "output": (r.stdout + r.stderr)[-20000:]}
 
 
+def _valid_project(name) -> bool:
+    """A project name is a plain directory name: letters, digits, '_' and '-' only. Never a path."""
+    return isinstance(name, str) and bool(disasm.PROJECT_RE.match(name)) and "\0" not in name
+
+
+def _project_dir(name) -> Path | None:
+    """ROOT/projects/<name> when the name is valid and it has a Makefile, else None."""
+    if not _valid_project(name):
+        return None
+    d = ROOT / "projects" / name
+    return d if (d / "Makefile").exists() else None
+
+
 async def build(request: Request):
     name = request.path_params["name"]
-    if not (ROOT / "projects" / name / "Makefile").exists():
+    d = _project_dir(name)
+    if d is None:
         return err(f"no project {name}", 404)
-    return ok(await run_in_threadpool(_run, [str(ROOT / "bin" / "a8-make"), "-C", str(ROOT / "projects" / name)]))
+    return ok(await run_in_threadpool(_run, [str(ROOT / "bin" / "a8-make"), "-C", str(d)]))
 
 
 async def test(request: Request):
     name = request.path_params["name"]
-    if not (ROOT / "projects" / name / "Makefile").exists():
+    if _project_dir(name) is None:
         return err(f"no project {name}", 404)
     return ok(await run_in_threadpool(_run, [str(ROOT / "a8"), "test", name]))
 
@@ -355,9 +370,7 @@ async def debug_page(request: Request):
 
 def _project_program(name: str) -> str | None:
     """The newest built program of a project, or None. The name must be a real project directory."""
-    if not name or "/" in name or "\\" in name or name.startswith("."):
-        return None
-    if not (ROOT / "projects" / name / "Makefile").exists():
+    if _project_dir(name) is None:
         return None
     try:
         return resolve_program(name)
@@ -370,7 +383,7 @@ def debug_source(project: str, file: str) -> tuple[dict | None, str | None, int]
     that live inside the repository are ever read: no '..', no absolute paths, no other projects."""
     from .dbgfile import DbgError, DbgFile
     from .debugger import resolve_source
-    if not project or not (ROOT / "projects" / project / "Makefile").exists():
+    if _project_dir(project) is None:
         return None, f"no project {project!r}", 404
     parts = file.replace("\\", "/").split("/")
     if not file or ".." in parts or file.startswith(("/", "~")) or "\0" in file:
@@ -403,11 +416,12 @@ async def debug_attach(request: Request):
     rebuilds it first with DEBUG=1 (-O0: one C line per source line)."""
     a = await args_of(request)
     name = a.get("project", "")
-    if not name or not (ROOT / "projects" / name / "Makefile").exists():
+    pdir = _project_dir(name)
+    if pdir is None:
         return err(f"no project {name!r}", 404)
     built = False
     if a.get("debug"):
-        r = await run_in_threadpool(_run, [str(ROOT / "bin" / "a8-make"), "-C", str(ROOT / "projects" / name), "DEBUG=1"])
+        r = await run_in_threadpool(_run, [str(ROOT / "bin" / "a8-make"), "-C", str(pdir), "DEBUG=1"])
         if not r["ok"]:
             return err(f"debug build failed:\n{r['output'][-1500:]}", 500)
         built = True
@@ -543,7 +557,6 @@ def _live_fn(pid):
 
 
 async def disasm_op(request: Request):
-    from . import disasm
     op = request.path_params["op"]
     try:
         a = await args_of(request)
@@ -604,6 +617,45 @@ ROUTES = [
     Route("/api/sessions/{pid:int}/cmd/{command}", run_cmd, methods=["GET", "POST"]),
     Route("/api/screen.png", screen_png),
     Route("/api/cmd/{command}", run_cmd, methods=["GET", "POST"]),
+]
+
+
+_SAFE_METHODS = ("GET", "HEAD", "OPTIONS")
+_LOOPBACK = ("localhost", "127.0.0.1", "[::1]")
+
+
+def _same_origin(request: Request) -> bool:
+    """True when there is no Origin header (curl, MCP clients, scripts) or it names this server."""
+    origin = request.headers.get("origin")
+    if origin is None:
+        return True
+    from urllib.parse import urlsplit
+    try:
+        netloc = urlsplit(origin).netloc
+    except ValueError:
+        return False
+    host = request.headers.get("host", "")
+    if netloc and netloc == host:
+        return True
+    oh, _, op = netloc.rpartition(":")
+    hh, _, hp = host.rpartition(":")
+    return bool(op) and op == hp and oh in _LOOPBACK and hh in _LOOPBACK
+
+
+def guard_post(fn):
+    """Refuse cross-origin state-changing requests (a web page POSTing to the local DevBench)."""
+    async def wrapper(request: Request):
+        if request.method not in _SAFE_METHODS and not _same_origin(request):
+            return err("cross-origin request refused", 403)
+        return await fn(request)
+    wrapper.__name__ = getattr(fn, "__name__", "guarded")
+    return wrapper
+
+
+ROUTES = [
+    Route(r.path, guard_post(r.endpoint), methods=sorted(r.methods or ["GET"]), name=r.name)
+    if r.methods and (r.methods - {"GET", "HEAD", "OPTIONS"}) else r
+    for r in ROUTES
 ]
 
 

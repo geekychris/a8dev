@@ -8,7 +8,7 @@ export PIP_CACHE_DIR="$A8_ROOT/.pip-cache"
 export PIP_DISABLE_PIP_VERSION_CHECK=1
 step "python venv"
 [ -x .venv/bin/python ] || python3 -m venv .venv
-.venv/bin/python -m pip install -q -e tools/a8dev pytest httpx
+.venv/bin/python -m pip install -q -e 'tools/a8dev[test]'
 ok "a8dev installed"
 
 "$A8_ROOT/scripts/ci-cc65.sh"

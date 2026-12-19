@@ -82,7 +82,18 @@ Best-effort call stack (interrupt frames are not decoded; a tail `JMP` hides a f
 return address can add a frame, trailing frames without a symbol are dropped); no banked 130XE code debugging; stepping
 is per instruction, not per cycle; no reverse-continue; a `-Oirs` build interleaves lines, use "debug build".
 
+## Security
+
+* Project names (`project` in `/api/debug/attach`, `/api/debug/source`, `/api/projects/{name}/...`) must match
+  `[A-Za-z0-9_-]+` and name a directory under `projects/` with a Makefile; anything else (paths, `..`, leading `.`) is a 404
+  and nothing is run.
+* State-changing requests (POST/DELETE) carrying an `Origin` header that is not this server (same host:port, or a
+  loopback alias on the same port) get 403, so a web page cannot drive the local DevBench. Requests without `Origin`
+  (curl, MCP clients, scripts) are unaffected.
+
 ## Tests
+
+* Unit tests need `pip install -e 'tools/a8dev[test]'` (pytest + httpx); `test_devbench.py` fails, not skips, without httpx.
 
 * Unit (no emulator): `tools/a8dev/tests/unit/test_dbgfile.py`, `test_expr.py`, `test_callstack.py`,
   `test_debugger_logic.py` (a fake 6502, `fake6502.py`), `test_inspectors.py`, `test_devbench.py`, `test_mcp_server.py`.
