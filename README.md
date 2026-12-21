@@ -120,3 +120,12 @@ copyrighted ROMs are needed or downloaded.
 
 MIT licensed (see LICENSE). Atari800 is GPL-2.0; it is fetched into
 `third_party/` and patched at build time, not distributed here.
+
+## Retro Launcher
+
+[Retro Launcher](https://github.com/geekychris/retro-launcher), the full-screen
+menu for the retro machines, finds [`retro-launcher.toml`](retro-launcher.toml)
+when this repository is in its projects folder and shows the Atari 8-bit as a card:
+Enter boots `./a8 arcade --no-build` (the arcade disk), and its Power Engineer mode starts and links the DevBench
+(`./a8 devbench --port 3680`) and its MCP endpoint. The file is a system descriptor; the format is
+in Retro Launcher's README ("Writing a system descriptor").
