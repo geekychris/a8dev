@@ -1,0 +1,45 @@
+# Atari 8-bit: Atari800 (AltirraOS, no ROMs needed) through a8dev's a8 command, booting the arcade disk's menu on a 130XE.
+# Retro Launcher (github.com/geekychris/retro-launcher) finds this file in its projects
+# folder and adds this machine to its menu; {here} is this folder. Format: its README,
+# "Writing a system descriptor".
+key = "a8"
+order = 60
+enabled = true
+title = "Atari 8-bit"
+subtitle = "6502  ·  130XE  ·  Atari800"
+accent = "#c86bff"
+selector_label = "Arcade disk (every game, menu)"
+plain_label = "130XE, no cartridge"
+emulator_fullscreen = false
+boot_to_selector = "default"
+cwd = "{root}"
+selector_command = "{a8} arcade --no-build"
+plain_command = "{a8} run"
+prepare_selector = []
+prepare_plain = []
+# text in the command line of the window that is running (the launcher also tracks what it
+# started); macOS shows a venv's python as the framework Python, so match what follows it
+process_match = "atari800-a8h-sdl"
+
+[paths]
+root = "{here}"
+a8 = "{root}/a8"
+emulator = "{root}/third_party/atari800/build/atari800-a8h-sdl"
+arcade = "{root}/build/arcade/arcade.atr"
+
+[env]
+
+[env_fullscreen]
+
+# Power Engineer mode: the DevBench (web UI, REST, MCP over HTTP); it starts no emulator
+[workbench]
+url = "http://127.0.0.1:3680/"
+start = "{a8} devbench --port 3680"
+# the running devbench, for bin/retro's stop
+match = "{root}/.venv/bin/a8dev devbench"
+links = [
+    "DevBench web UI|open|http://127.0.0.1:3680/",
+    "Arcade (every game, in the browser)|open|http://127.0.0.1:3680/arcade",
+    "MCP endpoint for Claude (HTTP)|copy|http://127.0.0.1:3680/mcp",
+    "MCP server for Claude (stdio)|copy|{root}/.venv/bin/a8dev-mcp",
+]
