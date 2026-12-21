@@ -17,7 +17,8 @@ selector_command = "{a8} arcade --no-build"
 plain_command = "{a8} run"
 prepare_selector = []
 prepare_plain = []
-# text in the command line of the window that is running (the launcher also tracks what it started)
+# text in the command line of the window that is running (the launcher also tracks what it
+# started); macOS shows a venv's python as the framework Python, so match what follows it
 process_match = "atari800-a8h-sdl"
 
 [paths]
