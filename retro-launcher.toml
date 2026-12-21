@@ -17,6 +17,11 @@ selector_command = "{a8} arcade --no-build"
 plain_command = "{a8} run"
 prepare_selector = []
 prepare_plain = []
+# what builds the game selector when it's missing: the card says "Not built — press B
+# to build" while a build_paths entry doesn't exist (Retro Launcher's README, "Building
+# what's missing")
+build_command = ["{root}/scripts/build-emulator.sh", "{a8} arcade --image-only"]
+build_paths = ["emulator", "arcade"]
 # text in the command line of the window that is running (the launcher also tracks what it
 # started); macOS shows a venv's python as the framework Python, so match what follows it
 process_match = "atari800-a8h-sdl"

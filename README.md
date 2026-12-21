@@ -127,5 +127,7 @@ MIT licensed (see LICENSE). Atari800 is GPL-2.0; it is fetched into
 menu for the retro machines, finds [`retro-launcher.toml`](retro-launcher.toml)
 when this repository is in its projects folder and shows the Atari 8-bit as a card:
 Enter boots `./a8 arcade --no-build` (the arcade disk), and its Power Engineer mode starts and links the DevBench
-(`./a8 devbench --port 3680`) and its MCP endpoint. The file is a system descriptor; the format is
+(`./a8 devbench --port 3680`) and its MCP endpoint. When the emulator or the arcade disk isn't built
+yet, the card says "Not built" and B runs `scripts/build-emulator.sh` and `./a8 arcade --image-only`
+(its `build_command`). The file is a system descriptor; the format is
 in Retro Launcher's README ("Writing a system descriptor").
