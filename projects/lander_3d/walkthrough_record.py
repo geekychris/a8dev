@@ -17,5 +17,6 @@ def record(rec):
         else:
             rec.run(60)
     rec.keys()
+    rec.expect("ld: start world=MOON")
     rec.say("That is the tour. Re-record to follow a different line.", 60)
     rec.run(30)

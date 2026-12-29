@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "f6ba90f5"
- }
+ },
+ "expect": [
+  {
+   "f": 231,
+   "line": "bullion: state=playing level=1 lives=5 score=0"
+  }
+ ]
 }

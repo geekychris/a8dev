@@ -241,7 +241,10 @@ def cmd_walkthrough(a) -> int:
             print(f"  FAIL WALKTHROUGH.md: {b}")
         r = wt.replay(a.project, a.runs)
         for i, run in enumerate(r["runs"]):
-            print(f"  {'PASS' if run['ok'] else 'FAIL'} run {i + 1}: {len(run['checks'])} screen hashes compared")
+            print(f"  {'PASS' if run['ok'] else 'FAIL'} run {i + 1}: {len(run['checks'])} screen hashes, {len(run['expects'])} expect lines compared")
+            for x in run["expects"]:
+                if not x["ok"]:
+                    print(f"       expect failed at frame {x['f']}: {x['line']!r}")
         return 0 if r["ok"] and not bad else 1
     except (wt.WalkthroughError, FileNotFoundError) as ex:
         print(f"a8 walkthrough: {ex}", file=sys.stderr)

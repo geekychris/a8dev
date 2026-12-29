@@ -92,5 +92,15 @@
  ],
  "end": {
   "hash": "15b64565"
- }
+ },
+ "expect": [
+  {
+   "f": 225,
+   "line": "stak: start next=3 type=1"
+  },
+  {
+   "f": 735,
+   "line": "stak: lock type=1 score=12"
+  }
+ ]
 }

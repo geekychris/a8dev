@@ -5,6 +5,7 @@
 def record(rec):
     rec.until('pb: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
+    rec.expect("pb: ball n=1")
     rec.tap("FIRE", 3, 60)
 
     rec.say("Playing: Stick left/right flippers, down+release plunger, up nudge, START.", 90)
@@ -17,5 +18,6 @@ def record(rec):
         else:
             rec.run(60)
     rec.keys()
+    rec.expect("pb: score=100")
     rec.say("That is the tour. Re-record to follow a different line.", 60)
     rec.run(30)

@@ -18,5 +18,11 @@
  ],
  "end": {
   "hash": "be48a817"
- }
+ },
+ "expect": [
+  {
+   "f": 211,
+   "line": "banktest: bank=0 ok=1 sum=1f00 first=0"
+  }
+ ]
 }

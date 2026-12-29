@@ -6,6 +6,7 @@ def record(rec):
     rec.until('hello: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("hello: fire x=120")
 
     rec.say("Playing: Joystick left/right, FIRE beeps.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):

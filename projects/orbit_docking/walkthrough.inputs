@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "c145bd35"
- }
+ },
+ "expect": [
+  {
+   "f": 387,
+   "line": "od: start station=1"
+  }
+ ]
 }

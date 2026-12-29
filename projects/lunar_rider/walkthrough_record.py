@@ -6,6 +6,7 @@ def record(rec):
     rec.until('lunar: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("lunar: state=PLAYING score=0 lives=3 zone=1")
 
     rec.say("Playing: Stick: L/R speed, UP jump, FIRE shoot.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):
@@ -17,5 +18,6 @@ def record(rec):
         else:
             rec.run(60)
     rec.keys()
+    rec.expect("lunar: state=GAMEOVER score=0 lives=0 zone=1")
     rec.say("That is the tour. Re-record to follow a different line.", 60)
     rec.run(30)

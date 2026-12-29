@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "482ae525"
- }
+ },
+ "expect": [
+  {
+   "f": 290,
+   "line": "scairy: ev=route_start a=0 seg=3 cover=100 score=0"
+  }
+ ]
 }

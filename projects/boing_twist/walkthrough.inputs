@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "89ff38a5"
- }
+ },
+ "expect": [
+  {
+   "f": 264,
+   "line": "bt: screen=SELECT"
+  }
+ ]
 }

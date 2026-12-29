@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "c9c7b1bd"
- }
+ },
+ "expect": [
+  {
+   "f": 233,
+   "line": "uranus: state=PLAYING level=1 score=0 lives=3"
+  }
+ ]
 }

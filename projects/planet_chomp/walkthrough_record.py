@@ -15,4 +15,5 @@ def record(rec):
         else:
             rec.run(90)
     rec.keys()
+    rec.expect("pc: state=2 score=0 lives=3 level=1 crumbs=480")
     rec.run(30)

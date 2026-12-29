@@ -46,11 +46,11 @@ for t in git make; do have "$t" && ok "$t" || { fail "$t missing" "$( [ $os = da
 if have cc; then ok "C compiler ($(cc --version 2>&1 | head -1))"
 else fail "C compiler missing (needed to build Atari800)" "$( [ $os = darwin ] && echo 'xcode-select --install' || echo "$(install_cmd) $(pkg cc)")"; need_pkg cc; fi
 for t in autoconf automake; do
-  have "$t" && ok "$t" || { fail "$t missing (needed to build Atari800)" "$(install_cmd) $t"; need_pkg "$t"; }
+  have "$t" && ok "$t" || warn "$t missing: the headless emulator builds from the release tarball; the pinned git build needs $(install_cmd) $t"
 done
 if [ "$os" = linux ]; then
   if printf '#include <zlib.h>\nint main(void){return 0;}\n' | cc -x c - -o /dev/null -lz 2>/dev/null; then ok "zlib headers"
-  else fail "zlib headers missing (Atari800 needs them)" "$(install_cmd) $(pkg zlib)"; need_pkg zlib; fi
+  else warn "zlib headers missing (optional, to read gzip state files): $(install_cmd) $(pkg zlib)"; fi
 fi
 
 # --- python

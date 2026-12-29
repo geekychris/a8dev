@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "33809739"
- }
+ },
+ "expect": [
+  {
+   "f": 221,
+   "line": "mt: start level=1"
+  }
+ ]
 }

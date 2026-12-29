@@ -92,5 +92,15 @@
  ],
  "end": {
   "hash": "1feb0f05"
- }
+ },
+ "expect": [
+  {
+   "f": 245,
+   "line": "bb: start level=1"
+  },
+  {
+   "f": 755,
+   "line": "bb: break cell=43 type=2 score=15 left=31"
+  }
+ ]
 }

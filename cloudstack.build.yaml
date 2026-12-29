@@ -3,17 +3,19 @@
 # Runs in CI: builds projects/hello and projects/dbtest with a cc65 built from the
 # pinned commit (scripts/lib.sh CC65_COMMIT), then the headless Python unit tests
 # (tools/a8dev/tests/unit: ATR images, symbols, 6502 disassembler, arcade catalog,
-# DevBench REST routes, MCP tool registry) with REQUIRE_BUILT=1, so a missing build
-# fails instead of skipping, then validates hello.xex.
+# DevBench REST routes, MCP tool registry, walkthrough format) with REQUIRE_BUILT=1,
+# so a missing build fails instead of skipping, then validates hello.xex. Then builds
+# every arcade game and replays each walkthrough twice in the headless patched
+# Atari800 (built by setup from the checksummed release tarball; no autotools),
+# comparing screen hashes and expected log lines.
 #
-# NOT run in CI: the patched Atari800 emulator build and every test that drives
-# it (tools/a8dev/tests/test_*.py, projects/*/test.py, ./a8 selftest), the Docker
-# toolchain image, MADS-only projects and the SDL window build. The pr-check pods
-# have no Docker and the emulator needs autotools/zlib headers.
+# NOT run in CI: the other emulator tests (tools/a8dev/tests/test_emulator.py and the
+# other test_*.py, tests/ui, projects/*/test.py, ./a8 selftest), the Docker
+# toolchain image, MADS-only projects and the SDL window build.
 stack: python-library
 commands:
   setup: bash scripts/ci-setup.sh
-  verify: . .venv/bin/activate && export A8_NATIVE=1 PATH="$PWD/.ci-tools/cc65/bin:$PATH" CC65_HOME="$PWD/.ci-tools/cc65/share/cc65" && rm -rf projects/hello/build projects/dbtest/build && bin/a8-make -C projects/hello && bin/a8-make -C projects/dbtest && REQUIRE_BUILT=1 python -m pytest -q -rs tools/a8dev/tests/unit && python -c "from a8dev.atr import check_xex; d=open('projects/hello/build/hello.xex','rb').read(); check_xex(d,'hello.xex'); print('hello.xex ok,', len(d), 'bytes')" && echo 'NOT RUN - emulator suites (tools/a8dev/tests/test_*.py, tests/ui, projects/*/test.py) need the patched Atari800, which pr-check cannot build'
+  verify: . .venv/bin/activate && export A8_NATIVE=1 PATH="$PWD/.ci-tools/cc65/bin:$PATH" CC65_HOME="$PWD/.ci-tools/cc65/share/cc65" && rm -rf projects/hello/build projects/dbtest/build && bin/a8-make -C projects/hello && bin/a8-make -C projects/dbtest && REQUIRE_BUILT=1 python -m pytest -q -rs tools/a8dev/tests/unit && python -c "from a8dev.atr import check_xex; d=open('projects/hello/build/hello.xex','rb').read(); check_xex(d,'hello.xex'); print('hello.xex ok,', len(d), 'bytes')" && for d in projects/*/; do [ -f "$d/arcade.json" ] || continue; rm -rf "$d/build"; bin/a8-make -C "$d" || exit 1; done && python tools/a8dev/tests/test_walkthroughs.py && echo 'NOT RUN - test_emulator.py and the other tools/a8dev/tests/test_*.py, tests/ui, projects/*/test.py, ./a8 selftest, the Docker image, MADS and the SDL window build'
 environment:
   env: {TZ: UTC}
   capabilities: [python-3, cpp-toolchain, git-tools]

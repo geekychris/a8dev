@@ -6,6 +6,7 @@ def record(rec):
     rec.until('bb: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("bb: start level=1")
 
     rec.say("Playing: Stick moves the paddle, FIRE serve, START pause, B autopilot, ESC title.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):
@@ -17,5 +18,6 @@ def record(rec):
         else:
             rec.run(60)
     rec.keys()
+    rec.expect("bb: break cell=43 type=2 score=15 left=31")
     rec.say("That is the tour. Re-record to follow a different line.", 60)
     rec.run(30)

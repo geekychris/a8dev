@@ -6,6 +6,7 @@ def record(rec):
     rec.until('scairy: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("scairy: ev=route_start a=0 seg=3 cover=100 score=0")
 
     rec.say("Playing: FIRE autopilot on/off, stick steers and brakes (takes over), START pauses.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):

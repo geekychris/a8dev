@@ -6,6 +6,7 @@ def record(rec):
     rec.until('uranus: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("uranus: state=PLAYING level=1 score=0 lives=3")
 
     rec.say("Playing: Stick: L/R rotate, FIRE/UP thrust.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):

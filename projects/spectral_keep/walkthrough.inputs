@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "83ec3805"
- }
+ },
+ "expect": [
+  {
+   "f": 318,
+   "line": "sk: state=1 level=0 room=gate lives=4 relics=0"
+  }
+ ]
 }

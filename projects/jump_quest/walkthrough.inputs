@@ -92,5 +92,15 @@
  ],
  "end": {
   "hash": "601a870d"
- }
+ },
+ "expect": [
+  {
+   "f": 211,
+   "line": "jq: state=playing level=1 player=1 lives=3 health=3 score=0"
+  },
+  {
+   "f": 721,
+   "line": "jq: died lives=2 level=1 x=52"
+  }
+ ]
 }

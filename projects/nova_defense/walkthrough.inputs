@@ -92,5 +92,15 @@
  ],
  "end": {
   "hash": "2c90d8fd"
- }
+ },
+ "expect": [
+  {
+   "f": 225,
+   "line": "nova: state=playing score=0 lives=3 wave=1"
+  },
+  {
+   "f": 735,
+   "line": "nova: score=10"
+  }
+ ]
 }

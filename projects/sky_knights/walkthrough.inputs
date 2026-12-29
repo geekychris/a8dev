@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "90c6d34d"
- }
+ },
+ "expect": [
+  {
+   "f": 229,
+   "line": "knights: start players=1"
+  }
+ ]
 }

@@ -20,6 +20,10 @@ TOOLCHAIN_IMAGE="a8-dev-toolchain:1"
 # Atari800 (GPL-2.0), patched with the a8h harness (emulator/patches, emulator/ext)
 ATARI800_REPO="https://github.com/atari800/atari800.git"
 ATARI800_COMMIT="63a381884175e3cbfc745ff00dfb3d70d928eb50"   # tag ATARI800_7_2_1
+# The same release as a tarball with a generated ./configure, for hosts without
+# autoconf/automake. Bump these together with ATARI800_COMMIT.
+ATARI800_TARBALL_URL="https://github.com/atari800/atari800/releases/download/ATARI800_7_2_1/atari800-7.2.1-src.tgz"
+ATARI800_TARBALL_SHA256="b05b7b0932a19754eef42839aa0f04aa8a5ec1e55f51054ef3f802d83c7362f7"
 
 THIRD_PARTY="$A8_ROOT/third_party"
 ATARI800_DIR="$THIRD_PARTY/atari800"

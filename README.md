@@ -137,14 +137,16 @@ Without `cws`, run `bash scripts/ci-setup.sh`, then the command in
 `commands.verify` of `cloudstack.build.yaml`.
 
 You need Python 3.10 or newer with `venv`, gcc, make, git, and network access on
-the first setup (pip packages and the pinned cc65). Docker is not needed. If
+the first setup (pip packages, the pinned cc65 and the Atari800 release tarball). Docker is not needed. If
 `./a8 setup` made your `.venv` with uv, it has no pip: run
 `.venv/bin/python -m ensurepip` before the `setup` step.
 
-The verify step deletes and rebuilds `projects/hello/build` and
-`projects/dbtest/build`, then runs the unit tests with `REQUIRE_BUILT=1`, so a
-missing build fails instead of skipping. The emulator, UI and game tests are not
-in CI. Run `./a8 setup` and then `./a8 selftest` for the emulator and game tests.
+The setup step also builds the headless emulator. The verify step deletes and
+rebuilds `projects/hello/build` and `projects/dbtest/build`, runs the unit tests
+with `REQUIRE_BUILT=1` (so a missing build fails instead of skipping), then
+rebuilds every arcade game and replays its walkthrough. The other emulator tests,
+the UI tests and the game tests are not in CI. Run `./a8 setup` and then
+`./a8 selftest` for them.
 The UI tests are separate. They need the emulator from `./a8 setup` and a built
 `projects/dbtest`; then:
 

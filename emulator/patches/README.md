@@ -5,7 +5,16 @@ pinned in `scripts/lib.sh` (`ATARI800_COMMIT`, tag `ATARI800_7_2_1`).
 `scripts/build-emulator.sh` fetches that commit into `third_party/atari800`,
 clones it to `third_party/atari800-build/src-tree`, copies
 `emulator/ext/a8h.{c,h}` into `src/`, applies the patches here, runs
-`autoreconf`, and builds twice:
+`autoreconf`, and builds twice.
+
+Without `autoreconf` (or with `A8_ATARI800_TARBALL=1`) it instead downloads the
+same release's source tarball, which ships `configure`, checks its SHA-256
+(`ATARI800_TARBALL_SHA256` in `scripts/lib.sh`) and builds that in
+`third_party/atari800-build/src-tarball`. zlib is optional: without it
+`loadstate` reads only uncompressed state files (a8h writes those).
+`A8_HEADLESS_ONLY=1` skips the window build.
+
+The two builds:
 
 | Binary | Atari800 target | |
 |---|---|---|
@@ -119,7 +128,7 @@ time), a few thousand frames/s with breakpoints (checked per instruction).
 
 ## Updating Atari800
 
-1. Change `ATARI800_COMMIT` in `scripts/lib.sh`.
+1. Change `ATARI800_COMMIT`, `ATARI800_TARBALL_URL` and `ATARI800_TARBALL_SHA256` together in `scripts/lib.sh`.
 2. `scripts/build-emulator.sh`; if the patch no longer applies, fix it in
    `third_party/atari800-build/src-tree` and regenerate it there with
    `git diff -- src > ../../../emulator/patches/0001-a8h-harness-hooks.patch`.
