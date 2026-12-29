@@ -939,5 +939,15 @@
  ],
  "end": {
   "hash": "e7764341"
- }
+ },
+ "expect": [
+  {
+   "f": 168,
+   "line": "frank: state=playing score=0 lives=3 level=1"
+  },
+  {
+   "f": 1281,
+   "line": "frank: score=10"
+  }
+ ]
 }

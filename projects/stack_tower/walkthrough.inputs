@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "d4d5c931"
- }
+ },
+ "expect": [
+  {
+   "f": 501,
+   "line": "st: start mode=marathon level=1 seed=1"
+  }
+ ]
 }

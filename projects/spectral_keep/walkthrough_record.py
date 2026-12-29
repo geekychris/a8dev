@@ -6,6 +6,7 @@ def record(rec):
     rec.until('sk: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("sk: state=1 level=0 room=gate lives=4 relics=0")
 
     rec.say("Playing: Stick walk, FIRE jump, OPTION pause; title: up/down keep, FIRE start.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):

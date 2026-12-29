@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "b2154b9d"
- }
+ },
+ "expect": [
+  {
+   "f": 221,
+   "line": "ember: chamber 1"
+  }
+ ]
 }

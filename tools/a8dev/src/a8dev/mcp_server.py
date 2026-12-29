@@ -675,7 +675,8 @@ def walkthrough_get(project: str) -> str:
 @server.tool()
 def walkthrough_play(project: str, verify: bool = True) -> str:
     """Replay a game's walkthrough.inputs in the current session (reloads the game first) and, with verify, compare
-    the screen hash at every caption. Returns the captions reached and the hash checks."""
+    the screen hash at every caption and the script's expected log lines. Returns the captions reached, the hash
+    checks and the expect results (`expects`)."""
     from . import walkthrough
     try:
         doc = walkthrough.load(project)
@@ -685,7 +686,7 @@ def walkthrough_play(project: str, verify: bool = True) -> str:
     seen = []
     drv = walkthrough.SessionDriver(lambda cmd, **a: s.call(cmd, **a))
     r = walkthrough.play(doc, drv, on_caption=lambda f, t: seen.append({"f": f, "text": t}), verify=verify)
-    return _j({"ok": r["ok"], "captions": seen, "checks": r["checks"]})
+    return _j({"ok": r["ok"], "captions": seen, "checks": r["checks"], "expects": r.get("expects", [])})
 
 
 # ================================================================== disassembler

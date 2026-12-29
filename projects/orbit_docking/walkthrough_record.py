@@ -6,6 +6,7 @@ def record(rec):
     rec.until('od: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("od: start station=1")
 
     rec.say("Playing: Stick moves across, FIRE+stick in/out and roll (W S A D), START pause, B autopilot.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):

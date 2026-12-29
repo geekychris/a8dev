@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "6d009725"
- }
+ },
+ "expect": [
+  {
+   "f": 211,
+   "line": "miner: state=playing level=1 lives=3 keys=4 score=0"
+  }
+ ]
 }

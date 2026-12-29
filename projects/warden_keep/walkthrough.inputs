@@ -92,5 +92,15 @@
  ],
  "end": {
   "hash": "7f91b77d"
- }
+ },
+ "expect": [
+  {
+   "f": 220,
+   "line": "warden: start mode=timed"
+  },
+  {
+   "f": 730,
+   "line": "warden: jewel score=100"
+  }
+ ]
 }

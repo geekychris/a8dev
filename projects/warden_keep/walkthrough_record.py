@@ -6,6 +6,7 @@ def record(rec):
     rec.until('warden: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("warden: start mode=timed")
 
     rec.say("Playing: Stick step, FIRE begin, SELECT timed/relaxed, OPTION restart room.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):
@@ -17,5 +18,6 @@ def record(rec):
         else:
             rec.run(60)
     rec.keys()
+    rec.expect("warden: jewel score=100")
     rec.say("That is the tour. Re-record to follow a different line.", 60)
     rec.run(30)

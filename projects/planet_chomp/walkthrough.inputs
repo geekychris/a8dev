@@ -2,82 +2,88 @@
  "version": 1,
  "game": "planet_chomp",
  "machine": "130xe",
- "frames": 928,
+ "frames": 929,
  "events": [
   {
-   "f": 205,
+   "f": 206,
    "keys": [
     "START"
    ]
   },
   {
-   "f": 208,
+   "f": 209,
    "keys": []
   },
   {
-   "f": 358,
+   "f": 359,
    "keys": [
     "RIGHT"
    ]
   },
   {
-   "f": 448,
+   "f": 449,
    "keys": [
     "DOWN"
    ]
   },
   {
-   "f": 538,
+   "f": 539,
    "keys": [
     "LEFT"
    ]
   },
   {
-   "f": 628,
+   "f": 629,
    "keys": [
     "UP"
    ]
   },
   {
-   "f": 718,
+   "f": 719,
    "keys": [
     "RIGHT"
    ]
   },
   {
-   "f": 808,
+   "f": 809,
    "keys": [
     "DOWN"
    ]
   },
   {
-   "f": 898,
+   "f": 899,
    "keys": []
   }
  ],
  "captions": [
   {
-   "f": 115,
+   "f": 116,
    "text": "The title screen. Press START to play.",
    "hash": "059c99c5"
   },
   {
-   "f": 298,
+   "f": 299,
    "text": "Eat every crumb on the little planet.",
    "hash": "d539b4f9"
   },
   {
-   "f": 358,
+   "f": 359,
    "text": "The stick steers; you keep going until you pick a new way.",
    "hash": "d539b4f9"
   },
   {
-   "f": 538,
+   "f": 539,
    "text": "Spooks chase you. Keep moving and use the corners.",
    "hash": "ad550935"
   }
  ],
  "end": {
-  "hash": "788954ad"
- }
+  "hash": "6b95b2d1"
+ },
+ "expect": [
+  {
+   "f": 899,
+   "line": "pc: state=2 score=0 lives=3 level=1 crumbs=480"
+  }
+ ]
 }

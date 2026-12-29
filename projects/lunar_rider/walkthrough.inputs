@@ -92,5 +92,15 @@
  ],
  "end": {
   "hash": "0bbc4f53"
- }
+ },
+ "expect": [
+  {
+   "f": 322,
+   "line": "lunar: state=PLAYING score=0 lives=3 zone=1"
+  },
+  {
+   "f": 832,
+   "line": "lunar: state=GAMEOVER score=0 lives=0 zone=1"
+  }
+ ]
 }

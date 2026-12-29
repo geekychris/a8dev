@@ -6,6 +6,7 @@ def record(rec):
     rec.until('mt: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("mt: start level=1")
 
     rec.say("Playing: Stick tilts the board, START pause, B autopilot, ESC title.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):

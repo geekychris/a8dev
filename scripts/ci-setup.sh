@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Jenkins pr-check setup: a venv with a8dev + test deps, and a native cc65.
-# Writes only inside the checkout (.venv, .ci-tools, .pip-cache), never $HOME.
+# Jenkins pr-check setup: a venv with a8dev + test deps, a native cc65 and the
+# headless patched Atari800 (release tarball: the pods have no autotools).
+# Writes only inside the checkout (.venv, .ci-tools, .pip-cache, third_party), never $HOME.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 cd "$A8_ROOT"
 
@@ -12,3 +13,4 @@ step "python venv"
 ok "a8dev installed"
 
 "$A8_ROOT/scripts/ci-cc65.sh"
+A8_ATARI800_TARBALL=1 A8_HEADLESS_ONLY=1 "$A8_ROOT/scripts/build-emulator.sh"

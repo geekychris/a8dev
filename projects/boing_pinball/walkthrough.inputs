@@ -92,5 +92,15 @@
  ],
  "end": {
   "hash": "fd85ed8d"
- }
+ },
+ "expect": [
+  {
+   "f": 188,
+   "line": "pb: ball n=1"
+  },
+  {
+   "f": 761,
+   "line": "pb: score=100"
+  }
+ ]
 }

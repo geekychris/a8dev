@@ -65,7 +65,9 @@ typedef int a8h_sock;
 #include "libatari800/cpu_crash.h"
 #include "libatari800/statesav.h"
 #include "platform.h"
+#ifdef A8H_ZLIB
 #include <zlib.h>
+#endif
 #endif
 
 #define A8H_VERSION "1"
@@ -2157,13 +2159,22 @@ static int state_save(const char *path)
 
 static int state_load(const char *path)
 {
+#ifdef A8H_ZLIB
 	gzFile g = gzopen(path, "rb");
+#else
+	FILE *g = fopen(path, "rb");
+#endif
 	int n;
 	if (!g)
 		return 0;
 	memset(state_buf, 0, sizeof(state_buf));
+#ifdef A8H_ZLIB
 	n = gzread(g, state_buf, sizeof(state_buf));
 	gzclose(g);
+#else
+	n = (int) fread(state_buf, 1, sizeof(state_buf), g);
+	fclose(g);
+#endif
 	if (n <= 8)
 		return 0;
 	LIBATARI800_StateSav_buffer = state_buf;

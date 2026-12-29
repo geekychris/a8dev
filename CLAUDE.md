@@ -31,6 +31,10 @@ Builds run in Docker (image `a8-dev-toolchain:N`, cc65 + MADS, pinned in
 scripts/lib.sh); `A8_NATIVE=1` builds with a cc65 on PATH instead (2.18
 works).
 
+Jenkins pr-check (cloudstack.build.yaml) builds the headless emulator and every arcade
+game and replays each walkthrough: after changing a game's behaviour or frames,
+re-record it (`./a8 walkthrough <game> --record`).
+
 ## MCP tools (server "a8", .mcp.json)
 
 Inner loop: `build` -> `emu_boot(project)` -> `emu_run_until("<your log line>")` ->

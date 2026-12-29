@@ -6,6 +6,7 @@ def record(rec):
     rec.until('bt: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("bt: screen=SELECT")
 
     rec.say("Playing: Stick: band + twist, FIRE flips, SELECT undo, OPTION peek.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):

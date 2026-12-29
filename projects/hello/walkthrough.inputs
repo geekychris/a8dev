@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "aff6f155"
- }
+ },
+ "expect": [
+  {
+   "f": 216,
+   "line": "hello: fire x=120"
+  }
+ ]
 }

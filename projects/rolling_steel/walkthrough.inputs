@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "95965f15"
- }
+ },
+ "expect": [
+  {
+   "f": 319,
+   "line": "rs: state=1 level=1 falls=0 clock=750 score=0"
+  }
+ ]
 }

@@ -18,12 +18,12 @@ Joystick LEFT/RIGHT turn, UP thrust, FIRE shoots, FIRE starts from the title.
 `./a8 walkthrough rock_blaster` replays `walkthrough.inputs` twice and checks every screen hash. In DevBench (`./a8 devbench`,
 /arcade) press **Watch walkthrough** on the player: the script plays with these captions (frame numbers from load):
 
-- frame 70: The title screen. Press FIRE to start.
-- frame 253: Your ship sits in the middle. Rocks drift in from the edges.
-- frame 313: Hold LEFT to turn the ship, and FIRE to shoot.
-- frame 403: Turn the other way and keep firing: big rocks split in two.
-- frame 523: UP thrusts. The ship keeps drifting, so brake by turning round.
-- frame 583: Clear the whole wave to reach a faster one.
+- frame 71: The title screen. Press FIRE to start.
+- frame 254: Your ship sits in the middle. Rocks drift in from the edges.
+- frame 314: Hold LEFT to turn the ship, and FIRE to shoot.
+- frame 404: Turn the other way and keep firing: big rocks split in two.
+- frame 524: UP thrusts. The ship keeps drifting, so brake by turning round.
+- frame 584: Clear the whole wave to reach a faster one.
 
 This is a scripted control tour (about 17 seconds), not a full playthrough of the game.
 

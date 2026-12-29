@@ -92,5 +92,11 @@
  ],
  "end": {
   "hash": "ab8238b5"
- }
+ },
+ "expect": [
+  {
+   "f": 1104,
+   "line": "ld: start world=MOON"
+  }
+ ]
 }

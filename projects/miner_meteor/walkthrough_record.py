@@ -6,6 +6,7 @@ def record(rec):
     rec.until('miner: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("miner: state=playing level=1 lives=3 keys=4 score=0")
 
     rec.say("Playing: Joystick walks, FIRE or UP jumps.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):

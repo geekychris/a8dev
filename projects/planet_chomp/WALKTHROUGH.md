@@ -18,10 +18,10 @@ Stick steers (screen-relative), START or FIRE plays, SELECT or P pauses.
 `./a8 walkthrough planet_chomp` replays `walkthrough.inputs` twice and checks every screen hash. In DevBench (`./a8 devbench`,
 /arcade) press **Watch walkthrough** on the player: the script plays with these captions (frame numbers from load):
 
-- frame 115: The title screen. Press START to play.
-- frame 298: Eat every crumb on the little planet.
-- frame 358: The stick steers; you keep going until you pick a new way.
-- frame 538: Spooks chase you. Keep moving and use the corners.
+- frame 116: The title screen. Press START to play.
+- frame 299: Eat every crumb on the little planet.
+- frame 359: The stick steers; you keep going until you pick a new way.
+- frame 539: Spooks chase you. Keep moving and use the corners.
 
 This is a scripted control tour (about 17 seconds), not a full playthrough of the game.
 

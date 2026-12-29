@@ -25,7 +25,10 @@ applies the patch and builds:
 - `third_party/atari800/build/atari800-a8h`: headless (libatari800, no SDL).
 - `third_party/atari800/build/atari800-a8h-sdl`: the window (needs SDL2).
 
-Needs a C compiler, make, autoconf, automake, zlib, and SDL2 for the window:
+Needs a C compiler and make, and SDL2 for the window. autoconf and automake build
+the pinned git commit; without them the checksummed release tarball is built
+instead. zlib is optional (needed only to load gzip state files). The table
+installs everything:
 
 | | |
 |---|---|

@@ -92,5 +92,15 @@
  ],
  "end": {
   "hash": "694cd71d"
- }
+ },
+ "expect": [
+  {
+   "f": 256,
+   "line": "td: start round=1"
+  },
+  {
+   "f": 766,
+   "line": "td: hurt hp=80"
+  }
+ ]
 }

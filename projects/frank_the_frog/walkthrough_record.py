@@ -14,6 +14,7 @@ def record(rec):
     rec.tap("FIRE", 3, 3)
     rec.until("frank: state=playing", 100)
     rec.say("Frank starts at the bottom. Cross the road, then ride the logs over the river.", 30)
+    rec.expect("frank: state=playing score=0 lives=3 level=1")
     e = rec.proxy()
     # the bot plays; every hop it makes becomes a script event
     shown = set()
@@ -35,4 +36,5 @@ def record(rec):
     p.press = press
     p.run = e.run
     ns["bot_game"](p, max_frames=2400)
+    rec.expect("frank: score=10")
     rec.say("Game over after level 2: FIRE plays again. A careful player gets further.", 30)

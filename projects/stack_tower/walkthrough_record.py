@@ -6,6 +6,7 @@ def record(rec):
     rec.until('st: ready', 3000)
     rec.say('The title screen. Press FIRE to start.', 120)
     rec.tap("FIRE", 3, 60)
+    rec.expect("st: start mode=marathon level=1 seed=1")
 
     rec.say("Playing: Stick turns/rotates/drops, FIRE hard drop, SELECT hold, OPTION rotate back.", 90)
     for i, keys in enumerate([("LEFT",), ("RIGHT",), ("UP",), ("LEFT", "FIRE"), ("RIGHT", "FIRE"), ("FIRE",), ("DOWN",)]):
