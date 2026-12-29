@@ -1,3 +1,4 @@
+import os
 import re
 from pathlib import Path
 
@@ -65,6 +66,8 @@ def test_debug_source_only_serves_files_named_in_the_dbg(client, tmp_path, monke
     # a built dbtest is needed for the positive case; the negative case needs only the project
     prog = devbench._project_program("dbtest")
     if prog is None:
+        if os.environ.get("REQUIRE_BUILT") == "1":
+            pytest.fail("dbtest not built (REQUIRE_BUILT=1); run bin/a8-make -C projects/dbtest")
         pytest.skip("dbtest not built")
     r = client.get("/api/debug/source", params={"project": "dbtest", "file": "src/main.c"})
     assert r.status_code == 200 and "fact" in r.json()["text"]

@@ -121,6 +121,28 @@ copyrighted ROMs are needed or downloaded.
 MIT licensed (see LICENSE). Atari800 is GPL-2.0; it is fetched into
 `third_party/` and patched at build time, not distributed here.
 
+## Running the CI checks locally
+
+Jenkins pr-check runs [`cloudstack.build.yaml`](cloudstack.build.yaml). To run
+the same checks from the repository root:
+
+```sh
+cws build run
+```
+
+Without `cws`, run `bash scripts/ci-setup.sh`, then the command in
+`commands.verify` of `cloudstack.build.yaml`.
+
+You need Python 3.10 or newer with `venv`, gcc, make, git, and network access on
+the first setup (pip packages and the pinned cc65). Docker is not needed.
+
+The verify step deletes and rebuilds `projects/hello/build` and
+`projects/dbtest/build`, then runs the unit tests with `REQUIRE_BUILT=1`, so a
+missing build fails instead of skipping. The emulator, UI and game tests are not
+in CI. Run `./a8 setup` and then `./a8 selftest` for the emulator and game tests.
+The UI tests are separate: after the same setup, install the `ui` extra and
+Chromium and run `pytest tools/a8dev/tests/ui` (see the test file's docstring).
+
 ## Retro Launcher
 
 [Retro Launcher](https://github.com/geekychris/retro-launcher), the full-screen

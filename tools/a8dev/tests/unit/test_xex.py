@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from a8dev import xex
@@ -47,4 +49,6 @@ def test_real_projects_round_trip():
         assert xex.write(xex.parse(d)) == d, p
         found += 1
     if not found:
+        if os.environ.get("REQUIRE_BUILT") == "1":
+            pytest.fail("no built projects (REQUIRE_BUILT=1); build one with bin/a8-make -C projects/hello")
         pytest.skip("no built projects")
