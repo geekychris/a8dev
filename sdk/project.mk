@@ -8,6 +8,9 @@
 # Layout:
 #   src/*.c src/*.s   -> compiled (cc65 -O, target atari) and linked
 #   sdk/src/*.c *.s   -> build/a8sdk.lib (a program links only what it uses)
+#   sdk/vendor/retro-cores/6502/src (the shared 6502 core: maths, random
+#                        numbers; git subtree of geekychris/retro-cores, see
+#                        sdk/README.md) -> the same library, minus CORE_SKIP
 #
 # Outputs:  build/<NAME>.xex   Atari executable (load with the emulator / DOS)
 #           build/<NAME>.map   ld65 map (segments, symbols)
@@ -32,6 +35,12 @@ $(error set NAME before including project.mk)
 endif
 
 SDK_DIR := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
+RC_DIR  := $(SDK_DIR)/vendor/retro-cores
+CORE_DIR := $(RC_DIR)/6502
+# The core's modules a8dev does not take (sdk/README.md): fix88.c and isqrt16.c
+# (sdk/src/fix88.c has both, with cc65's multiply) and mul.s (RC6502_C_MUL: the
+# multiplies are fixmath.c's C). Taking them would move every game's bytes.
+CORE_SKIP := fix88.c isqrt16.c mul.s
 
 CC65_TARGET ?= atari
 CFG     ?= $(SDK_DIR)/cfg/a8.cfg
@@ -45,19 +54,41 @@ else
 OPT ?= -Oirs -g
 endif
 
-DEFS    := $(if $(filter 1,$(A8_NO_LOG)),-DA8_NO_LOG) $(if $(filter 1,$(RELEASE)),-DA8_RELEASE)
-CFLAGS   = -t $(CC65_TARGET) $(OPT) -I$(SRC_DIR) $(addprefix -I,$(EXTRA_SRC_DIRS)) -I$(SDK_DIR)/include $(DEFS) $(EXTRA_CFLAGS)
-ASFLAGS  = -t $(CC65_TARGET) -g -I$(SRC_DIR) -I$(SDK_DIR)/include $(EXTRA_ASFLAGS)
+DEFS    := -DRC6502_C_MUL $(if $(filter 1,$(A8_NO_LOG)),-DA8_NO_LOG) $(if $(filter 1,$(RELEASE)),-DA8_RELEASE)
+CFLAGS   = -t $(CC65_TARGET) $(OPT) -I$(SRC_DIR) $(addprefix -I,$(EXTRA_SRC_DIRS)) -I$(SDK_DIR)/include -I$(CORE_DIR)/include -I$(RC_DIR)/include $(DEFS) $(EXTRA_CFLAGS)
+ASFLAGS  = -t $(CC65_TARGET) -g -I$(SRC_DIR) -I$(SDK_DIR)/include -I$(CORE_DIR)/include -I$(RC_DIR)/include $(EXTRA_ASFLAGS)
 LDFLAGS  = -t $(CC65_TARGET) -C $(CFG) $(if $(START),--start-addr $(START)) \
            -m $(BUILD)/$(NAME).map -Ln $(BUILD)/$(NAME).lbl -Wl --dbgfile,$(BUILD)/$(NAME).dbg $(EXTRA_LDFLAGS)
 
 SRCS     := $(wildcard $(SRC_DIR)/*.c) $(wildcard $(SRC_DIR)/*.s)
 SDK_SRCS := $(wildcard $(SDK_DIR)/src/*.c) $(wildcard $(SDK_DIR)/src/*.s)
+CORE_ALL := $(wildcard $(CORE_DIR)/src/*.c) $(wildcard $(CORE_DIR)/src/*.s)
+ifeq ($(CORE_ALL),)
+$(error $(CORE_DIR)/src is empty: the vendored retro-cores subtree is missing)
+endif
+CORE_SRCS := $(filter-out $(addprefix %/,$(CORE_SKIP)),$(CORE_ALL))
+SDK_DUPS := $(filter $(notdir $(SDK_SRCS)),$(notdir $(CORE_SRCS)))
+ifneq ($(SDK_DUPS),)
+$(error in both sdk/src and $(CORE_DIR)/src: $(SDK_DUPS))
+endif
 X_SRCS   := $(foreach d,$(EXTRA_SRC_DIRS),$(wildcard $(d)/*.c) $(wildcard $(d)/*.s))
 OBJS     := $(patsubst $(SRC_DIR)/%,$(OBJDIR)/%.o,$(SRCS)) $(addprefix $(OBJDIR)/x/,$(addsuffix .o,$(notdir $(X_SRCS)))) $(EXTRA_OBJS)
 vpath %.c $(EXTRA_SRC_DIRS)
 vpath %.s $(EXTRA_SRC_DIRS)
-SDK_OBJS := $(patsubst $(SDK_DIR)/src/%,$(OBJDIR)/sdk/%.o,$(SDK_SRCS))
+# One object directory (build/obj/sdk) and one library for both, C modules then asm, in
+# the order one $(wildcard) of a single directory lists them: ld65 places library modules
+# in library order, so every game keeps the layout it had when the core lived in sdk/src.
+# That order is the host make's: GNU make 4 (the toolchain image) sorts by strcmp
+# ("fix16.c" before "fix16_atan.c"), macOS make 3.81 puts "_" before "." (tell-tale: how
+# it lists the core's fix16*.c). Sort by name, "_" mapped below "." for the latter.
+RC_US_FIRST := $(filter fix16_%,$(firstword $(notdir $(wildcard $(CORE_DIR)/src/fix16*.c))))
+rc_order  = $(if $(RC_US_FIRST),$(subst !,_,$(sort $(subst _,!,$(1)))),$(sort $(1)))
+SDK_ORDER := $(call rc_order,$(notdir $(filter %.c,$(SDK_SRCS) $(CORE_SRCS)))) \
+             $(call rc_order,$(notdir $(filter %.s,$(SDK_SRCS) $(CORE_SRCS))))
+ifneq ($(words $(SDK_ORDER)),$(words $(SDK_SRCS) $(CORE_SRCS)))
+$(error sdk/project.mk: module order lost a file)
+endif
+SDK_OBJS := $(addprefix $(OBJDIR)/sdk/,$(addsuffix .o,$(SDK_ORDER)))
 SDK_LIB  := $(BUILD)/a8sdk.lib
 OUT      := $(BUILD)/$(NAME).xex
 
@@ -98,7 +129,8 @@ $(OUT): $(OBJS) $(SDK_LIB) $(LINK_CFG)
 	     rm -f $@; exit 1; fi; done
 
 # every object depends on all headers: simple and safe for small projects
-HDRS := $(wildcard $(SRC_DIR)/*.h) $(foreach d,$(EXTRA_SRC_DIRS),$(wildcard $(d)/*.h)) $(wildcard $(SDK_DIR)/include/*.h) $(wildcard $(SDK_DIR)/src/*.h)
+HDRS := $(wildcard $(SRC_DIR)/*.h) $(foreach d,$(EXTRA_SRC_DIRS),$(wildcard $(d)/*.h)) $(wildcard $(SDK_DIR)/include/*.h) $(wildcard $(SDK_DIR)/src/*.h) \
+        $(wildcard $(CORE_DIR)/include/*.h) $(wildcard $(CORE_DIR)/src/*.h) $(wildcard $(RC_DIR)/include/*.h)
 
 $(OBJDIR)/%.c.o: $(SRC_DIR)/%.c $(HDRS) | $(OBJDIR)
 	cl65 $(CFLAGS) -c --listing $(OBJDIR)/$*.lst -o $@ $<
@@ -116,6 +148,13 @@ $(OBJDIR)/sdk/%.c.o: $(SDK_DIR)/src/%.c $(HDRS) | $(OBJDIR)/sdk
 	cl65 $(CFLAGS) -c -o $@ $<
 
 $(OBJDIR)/sdk/%.s.o: $(SDK_DIR)/src/%.s | $(OBJDIR)/sdk
+	ca65 $(ASFLAGS) -o $@ $<
+
+# the vendored core's modules (same object directory: the names never clash, SDK_DUPS)
+$(OBJDIR)/sdk/%.c.o: $(CORE_DIR)/src/%.c $(HDRS) | $(OBJDIR)/sdk
+	cl65 $(CFLAGS) -c -o $@ $<
+
+$(OBJDIR)/sdk/%.s.o: $(CORE_DIR)/src/%.s | $(OBJDIR)/sdk
 	ca65 $(ASFLAGS) -o $@ $<
 
 clean:

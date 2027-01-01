@@ -24,7 +24,35 @@ A project that needs something newer can say so:
 
 Changes to `sdk/` go through a PR that keeps `./a8 selftest` green.
 
+## The shared 6502 core (sdk/vendor/retro-cores)
+
+The CPU-only maths is [geekychris/retro-cores](https://github.com/geekychris/retro-cores)
+`6502/`, the same code c64_dev links (RETROKIT-41, RETROKIT-44), vendored with
+`git subtree --squash`, so the repo still builds with no network fetch:
+
+```sh
+# take a new version of the core (then ./a8 selftest and the walkthrough replays)
+git subtree pull --prefix sdk/vendor/retro-cores https://github.com/geekychris/retro-cores.git main --squash
+```
+
+Change the core in retro-cores (with its host tests, `make -C 6502/tests`), not
+in place here. `sdk/project.mk` builds these into `a8sdk.lib`:
+
+| From the core | Stays in sdk/src, and why |
+|---|---|
+| `fix16.c`, `fix16_atan.c`, `fix16_exp.c`, `fix16_hyp3.c`, `fix16_tab.c` (+ `fix16_model.h`), `fix88_tab.c`, `fixmath.c` (built with `RC6502_C_MUL`: cc65's multiply, as before), `rnd.c`, `vec3.c`; headers `fix16.h`, `fix88.h`, `fixmath.h`, `rnd.h`, `vec3.h` | `fix88.c`: it keeps `isqrt16` inside and `fix_mul` as cc65's multiply. The core splits `isqrt16` into its own module and multiplies with `mulq8` from `mul.s`; either moves every game's bytes. `mul.s` (~30 cycles for 8 x 8, ~200 for 16 x 16, against ~1500 for cc65's) is the faster follow-up, with re-recorded walkthroughs |
+| | everything machine-bound: ANTIC display lists, GTIA players/missiles, POKEY sound, the frame timer, input, log, 130XE banks, crt |
+
+Rendering stays per machine. The core's `include/caps.h` is the capability
+interface a machine implements, with a software fallback for each call: here
+the accelerated backend would be ANTIC/GTIA (display-list LMS plus HSCROL/VSCROL
+for scroll, players and missiles for sprites); on the Lynx it is the Suzy blitter
+(sprites with scaling). a8dev does not implement caps.h yet.
+
 ## Changelog
+
+- **1.2.1** (unchanged API and bytes): the 6502 maths (fix16, fix88's sine table,
+  fixmath, rnd, vec3) comes from the vendored retro-cores core, above.
 
 - **1.2.1**: a8_log (printf) split from a8_log_s/a8_log_u/a8_done/a8_fail: using only
   those no longer links vsnprintf (~1.3K).

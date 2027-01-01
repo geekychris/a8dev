@@ -1,6 +1,6 @@
 /* fix16_hyp3.c - the amiga3d engine's fhypot3 (a3d_fix.c) on fix16.h, bit for
    bit: a 3-D length in 32-bit arithmetic, scaled down until the squares fit.
-   Test: projects/fix16test. */
+   Host test: tests/. */
 #include "fix16.h"
 
 fix fhypot3(fix a, fix b, fix c)

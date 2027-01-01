@@ -29,8 +29,8 @@
  * are inline C with 64-bit arithmetic, so code using them can be tested on
  * the host; -DFIX16_6502_C selects the 6502 path there.
  */
-#ifndef A8_FIX16_H
-#define A8_FIX16_H
+#ifndef RC6502_FIX16_H
+#define RC6502_FIX16_H
 #include <stdint.h>
 
 typedef int32_t fix;

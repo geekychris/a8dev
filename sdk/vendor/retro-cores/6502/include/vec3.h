@@ -26,8 +26,8 @@
  *
  * vec3.c in C on both the 6502 and a host compiler.
  */
-#ifndef A8_VEC3_H
-#define A8_VEC3_H
+#ifndef RC6502_VEC3_H
+#define RC6502_VEC3_H
 #include <stdint.h>
 
 typedef struct { int16_t x, y, z; } vec3;

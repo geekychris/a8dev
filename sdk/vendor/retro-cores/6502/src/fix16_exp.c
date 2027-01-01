@@ -1,5 +1,5 @@
 /* fix16_exp.c - the amiga3d engine's fexp_neg (a3d_fix.c) on fix16.h, bit for
-   bit: e^-x for x >= 0 (a series on x mod ln 2, shifted). Test: projects/fix16test. */
+   bit: e^-x for x >= 0 (a series on x mod ln 2, shifted). Host test: tests/. */
 #include "fix16.h"
 
 fix fexp_neg(fix x)

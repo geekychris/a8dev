@@ -2,7 +2,10 @@
  * a8game.h - the a8dev game layer: frame timer, input, random numbers,
  * POKEY sound and music, 8.8 fixed point. Linked from build/a8sdk.lib, so a
  * game only carries what it calls. Graphics: a8gfx.h; sprites: a8pmg.h;
- * 130XE banks: a8xe.h; 16.16 maths: fix16.h; log: a8log.h.
+ * 130XE banks: a8xe.h; log: a8log.h. The CPU-only maths (8.8 and 16.16
+ * fixed point, multiplies, vectors, random numbers) is the shared 6502 core,
+ * vendored at sdk/vendor/retro-cores/6502 (fix88.h, fix16.h, fixmath.h,
+ * vec3.h, rnd.h); fix88.c stays in sdk/src (sdk/README.md says why).
  */
 #ifndef A8GAME_H
 #define A8GAME_H
@@ -62,9 +65,9 @@ extern char key_ascii(uint8_t code);       /* 'A'..'Z', '0'..'9', ' ', '\n' or 0
 
 /* ------------------------------------------------------------ random */
 
-extern void rnd_seed(uint16_t s);          /* 0 is replaced by 1 */
-extern uint16_t rnd16(void);               /* xorshift: deterministic, not POKEY RANDOM */
-extern uint16_t rnd_range(uint16_t n);     /* 0..n-1 */
+/* rnd_seed, rnd16, rnd_range: the 6502 core's xorshift16, deterministic, not
+   POKEY RANDOM (sdk/vendor/retro-cores/6502/include/rnd.h) */
+#include "rnd.h"
 
 /* ------------------------------------------------------------ sound (POKEY) */
 
@@ -90,16 +93,10 @@ extern void sound_tick(void);              /* once per frame (frame_wait calls i
 
 /* ------------------------------------------------------------ 8.8 fixed point */
 
-typedef int16_t fix8;                      /* 8.8: 256 = 1.0 */
-#define FIX(v)       ((fix8)((v) * 256))
-#define FIX_INT(f)   ((int16_t)((f) >> 8))
-#define FIX_FRAC(f)  ((uint8_t)(f))
-extern const int16_t fix_sin_tab[256];
-#define fix_sin(a)   (fix_sin_tab[(uint8_t)(a)])
-#define fix_cos(a)   (fix_sin_tab[(uint8_t)((a) + 64)])
-extern fix8 fix_mul(fix8 a, fix8 b);
-extern fix8 fix_div(fix8 a, fix8 b);       /* b != 0 */
-extern uint8_t fix_atan2(int16_t dy, int16_t dx);  /* 0..255, 0 = +x, 64 = +y */
-extern uint16_t isqrt16(uint16_t v);
+/* fix8, FIX/FIX_INT/FIX_FRAC, fix_sin/fix_cos, fix_mul, fix_div, fix_atan2,
+   isqrt16: the 6502 core's fix88.h (sdk/vendor/retro-cores/6502/include). The
+   sine table is the core's fix88_tab.c; the functions are sdk/src/fix88.c. A
+   game with its own FIX (e.g. 12.4) #undefs it after including this. */
+#include "fix88.h"
 
 #endif

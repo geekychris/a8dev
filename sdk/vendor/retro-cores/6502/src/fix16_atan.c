@@ -1,7 +1,7 @@
 /*
  * fix16_atan.c - the amiga3d engine's arc tangents (a3d_math.c a3_atan_ratio,
  * a3_atan2; a3d_fix.c fatan2, fasin) on fix16.h, bit for bit. Lander 3D's
- * rules (tilt, the autopilot's attitude); test: projects/fix16test.
+ * rules (tilt, the autopilot's attitude); host test: tests/.
  */
 #include "fix16.h"
 
