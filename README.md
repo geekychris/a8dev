@@ -111,6 +111,15 @@ Option+F fullscreen), not fire + that key.
 - `sdk/` – the C library and headers for games (frame timer, display lists,
   player/missile graphics, POKEY sound and music, input, fixed point,
   130XE banks, the harness log). See [docs/sdk.md](docs/sdk.md).
+- `sdk/vendor/retro-cores` – the shared 6502 core from
+  [geekychris/retro-cores](https://github.com/geekychris/retro-cores) (git subtree;
+  the same maths c64_dev links): 8.8 and 16.16 fixed point, multiplies, square
+  roots, Q14 vectors, xorshift random numbers. What comes from it and what stays
+  here: [sdk/README.md](sdk/README.md). Its `include/caps.h` is the capability
+  interface each machine implements with a software fallback per call; a machine
+  with hardware help puts its accelerated backend behind the same calls: here
+  ANTIC/GTIA (display lists, players and missiles), on the Lynx the Suzy blitter
+  (the accelerated sprite backend).
 - `docs/` – getting started, SDK reference, the harness and MCP tools,
   Atari 8-bit gotchas.
 - `projects/` – programs and games.

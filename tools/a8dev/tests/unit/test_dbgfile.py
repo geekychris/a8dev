@@ -81,3 +81,12 @@ def test_missing_file_is_a_plain_error(tmp_path):
 def test_source_candidates(d, tmp_path):
     c = d.source_candidates("../../sdk/src/frame.c", tmp_path / "projects" / "p", tmp_path)
     assert tmp_path / "sdk" / "src" / "frame.c" in c
+
+
+def test_source_candidates_vendored_core(tmp_path):
+    """The 6502 core's modules (sdk/vendor/retro-cores/6502) compile to build/obj/sdk/ too."""
+    proj = tmp_path / "projects" / "p"
+    d = DbgFile.parse('version\tmajor=2,minor=0\nfile\tid=0,name="fix16.c",mod=0\nmod\tid=0,name="build/obj/sdk/fix16.c.o",file=0\n')
+    core = tmp_path / "sdk" / "vendor" / "retro-cores" / "6502" / "src" / "fix16.c"
+    assert core in d.source_candidates("fix16.c", proj, tmp_path)
+    assert core in d.source_candidates("../../sdk/vendor/retro-cores/6502/src/fix16.c", proj, tmp_path)

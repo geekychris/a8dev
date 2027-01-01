@@ -13,7 +13,7 @@ only carries the modules it calls.
 | `a8gfx.h` | display lists for ANTIC 2/4/D/E/F + text rows, colours, plot/line/rect, text |
 | `a8pmg.h` | player/missile graphics (sprites), collisions |
 | `a8xe.h` | 130XE banked memory (4 x 16K) |
-| `fix16.h`, `fixmath.h`, `vec3.h` | 16.16 fixed point and Q14 vectors from spectrum_dev (the amiga3d engine's maths, bit for bit) |
+| `fix16.h`, `fixmath.h`, `vec3.h`, `fix88.h`, `rnd.h` | the shared 6502 core (`sdk/vendor/retro-cores/6502/include`, below): 16.16 fixed point and Q14 vectors (the amiga3d engine's maths, bit for bit), multiplies, square roots, 8.8 fixed point and xorshift16 random numbers; `a8game.h` includes `fix88.h` and `rnd.h` |
 
 ## Memory map (`sdk/cfg/a8.cfg`)
 
@@ -130,6 +130,14 @@ engine's): `fmul`, `fdiv`, `fsqrt`, `fhypot`, `a3_sin/a3_cos`, `fatan2`...
 `vec3.h`: Q14 vectors (`v3_dot`, `v3_cross`, `v3_norm`, `v3_mat`). cc65 has
 no 64-bit integers; fmul/fdiv use spectrum_dev's 16 x 16 C model, checked
 bit for bit there.
+
+These come from the shared 6502 core, [geekychris/retro-cores](https://github.com/geekychris/retro-cores)
+`6502/`, vendored with `git subtree` at `sdk/vendor/retro-cores` (c64_dev has the
+same code): `fix16*.c`, `fix88_tab.c`, `fixmath.c`, `rnd.c`, `vec3.c` and the
+headers. `sdk/project.mk` compiles them into `a8sdk.lib` with `-DRC6502_C_MUL`
+(the multiplies in C, no `mul.s`) in the module order they had in `sdk/src`, so
+no game's bytes moved. `sdk/src/fix88.c` (`fix_mul`, `fix_div`, `isqrt16`,
+`fix_atan2`) stays a8dev's own: sdk/README.md says why and how to change the core.
 
 ## Build rules (`sdk/project.mk`)
 

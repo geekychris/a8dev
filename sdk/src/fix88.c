@@ -1,4 +1,8 @@
-/* 8.8 fixed point and integer helpers (see zxgame.h). */
+/* 8.8 fixed point and integer helpers: fix88.h of the 6502 core
+   (sdk/vendor/retro-cores/6502), a8dev's own implementation. It stays here
+   because the core's fix88.c multiplies with mulq8 (mul.s) and keeps isqrt16
+   in its own module: either would move the bytes of every a8dev game that
+   links this (RETROKIT-44). The sine table is the core's fix88_tab.c. */
 #include <stdint.h>
 #include "a8game.h"
 

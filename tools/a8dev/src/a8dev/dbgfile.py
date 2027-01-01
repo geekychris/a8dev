@@ -13,6 +13,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 LINE_ASM, LINE_C = 0, 1
+
+# the shared 6502 core, vendored with git subtree (sdk/project.mk builds it into a8sdk.lib
+# with objects in build/obj/sdk/ like the SDK's own)
+SDK_CORE_DIRS = ("sdk/vendor/retro-cores/6502/src", "sdk/vendor/retro-cores/6502/include")
 SUPPORTED_MAJOR = 2
 
 
@@ -210,7 +214,9 @@ class DbgFile:
             parts = o.split("/")
             if "sdk" in parts:                         # build/obj/sdk/spr.c.o -> sdk/src|include/spr.c
                 cands += [repo_root / "sdk" / "src" / base, repo_root / "sdk" / "include" / base]
+                cands += [repo_root / d / base for d in SDK_CORE_DIRS]   # or the vendored 6502 core
         cands += [repo_root / "sdk" / "src" / base, repo_root / "sdk" / "include" / base] if base else []
+        cands += [repo_root / d / base for d in SDK_CORE_DIRS] if base else []
         return cands
 
     def source_files(self) -> list[str]:
