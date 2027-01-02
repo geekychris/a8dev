@@ -133,11 +133,11 @@ bit for bit there.
 
 These come from the shared 6502 core, [geekychris/retro-cores](https://github.com/geekychris/retro-cores)
 `6502/`, vendored with `git subtree` at `sdk/vendor/retro-cores` (c64_dev has the
-same code): `fix16*.c`, `fix88_tab.c`, `fixmath.c`, `rnd.c`, `vec3.c` and the
-headers. `sdk/project.mk` compiles them into `a8sdk.lib` with `-DRC6502_C_MUL`
-(the multiplies in C, no `mul.s`) in the module order they had in `sdk/src`, so
-no game's bytes moved. `sdk/src/fix88.c` (`fix_mul`, `fix_div`, `isqrt16`,
-`fix_atan2`) stays a8dev's own: sdk/README.md says why and how to change the core.
+same code): all of `6502/src` and its headers. `sdk/project.mk` compiles it into `a8sdk.lib`.
+The multiplies (`fixmath.h`: `mul8`, `mulu16`, `mul16`, `mulq8`, `mulq14`) are `mul.s`, which
+needs the linker config's `MULTAB` segment (2 KB, page-aligned; `sdk/cfg/a8.cfg` has it).
+sdk/README.md says what that means for a custom `.cfg`, the bank window and interrupts, and how
+to change the core.
 
 ## Build rules (`sdk/project.mk`)
 

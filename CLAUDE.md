@@ -80,11 +80,11 @@ Details: docs/mcp.md, docs/emulator-harness.md.
   (`RELEASE=1`, `A8_RELEASE`, `NDEBUG`, `A8_NO_LOG`) compile every log call away, so
   shipped games never touch it. Never write these addresses directly.
 
-- **The 6502 maths is vendored** (fix16, fix88's sine table, fixmath, rnd, vec3 in
+- **The 6502 maths is vendored** (fix16, fix88, fixmath and mul.s, rnd, vec3 in
   `sdk/vendor/retro-cores/6502`, a git subtree of geekychris/retro-cores): change it in
-  retro-cores and `git subtree pull` it (sdk/README.md), not in place. `project.mk` links it in
-  the module order it had in sdk/src, with `-DRC6502_C_MUL`; an unchanged module must not move a
-  game's bytes. `sdk/src/fix88.c` stays a8dev's own (sdk/README.md says why).
+  retro-cores and `git subtree pull` it (sdk/README.md), not in place. `project.mk` links all of
+  it; an unchanged module must not move a game's bytes. The multiplies are `mul.s`: a project's
+  own `.cfg` needs the `MULTAB` segment (sdk/README.md).
 - **Memory map is fixed** (sdk/cfg/a8.cfg): optional `LOWRAM` `$0C00-$1FFF` (no DOS only), program `$2000-$8FFF`, C stack
   `$9000-$97FF`, PMG `$9800`, screen `$A000-$BFFF`. `a8_crt_init` moves cc65's
   stack (it starts at MEMTOP, inside our screen) and switches BASIC off on XL/XE.

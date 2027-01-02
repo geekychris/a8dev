@@ -37,10 +37,9 @@ endif
 SDK_DIR := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 RC_DIR  := $(SDK_DIR)/vendor/retro-cores
 CORE_DIR := $(RC_DIR)/6502
-# The core's modules a8dev does not take (sdk/README.md): fix88.c and isqrt16.c
-# (sdk/src/fix88.c has both, with cc65's multiply) and mul.s (RC6502_C_MUL: the
-# multiplies are fixmath.c's C). Taking them would move every game's bytes.
-CORE_SKIP := fix88.c isqrt16.c mul.s
+# Modules of the core that a8dev does not take: none. (mul.s has the multiplies;
+# its 2 KB tables need the MULTAB segment of the linker config, sdk/cfg/a8.cfg.)
+CORE_SKIP :=
 
 CC65_TARGET ?= atari
 CFG     ?= $(SDK_DIR)/cfg/a8.cfg
@@ -54,7 +53,7 @@ else
 OPT ?= -Oirs -g
 endif
 
-DEFS    := -DRC6502_C_MUL $(if $(filter 1,$(A8_NO_LOG)),-DA8_NO_LOG) $(if $(filter 1,$(RELEASE)),-DA8_RELEASE)
+DEFS    := $(if $(filter 1,$(A8_NO_LOG)),-DA8_NO_LOG) $(if $(filter 1,$(RELEASE)),-DA8_RELEASE)
 CFLAGS   = -t $(CC65_TARGET) $(OPT) -I$(SRC_DIR) $(addprefix -I,$(EXTRA_SRC_DIRS)) -I$(SDK_DIR)/include -I$(CORE_DIR)/include -I$(RC_DIR)/include $(DEFS) $(EXTRA_CFLAGS)
 ASFLAGS  = -t $(CC65_TARGET) -g -I$(SRC_DIR) -I$(SDK_DIR)/include -I$(CORE_DIR)/include -I$(RC_DIR)/include $(EXTRA_ASFLAGS)
 LDFLAGS  = -t $(CC65_TARGET) -C $(CFG) $(if $(START),--start-addr $(START)) \
@@ -156,13 +155,15 @@ $(OBJDIR)/sdk/%.c.o: $(SDK_DIR)/src/%.c $(HDRS) | $(OBJDIR)/sdk
 $(OBJDIR)/sdk/%.s.o: $(SDK_DIR)/src/%.s | $(OBJDIR)/sdk
 	ca65 $(ASFLAGS) -o $@ $<
 
-# the vendored core's modules (same object directory: the names never clash, SDK_DUPS)
+# the vendored core's modules (same object directory: the names never clash, SDK_DUPS).
+# The core's include directory comes first, so a game's own header of the same name
+# (spectral_keep's fixmath.h) does not replace the core's.
 $(OBJDIR)/sdk/%.c.o: $(CORE_DIR)/src/%.c $(HDRS) | $(OBJDIR)/sdk
-	cl65 $(CFLAGS) -S -o $(@:.o=.s) $<
-	cl65 $(CFLAGS) -c -o $@ $(@:.o=.s)
+	cl65 -I$(CORE_DIR)/include $(CFLAGS) -S -o $(@:.o=.s) $<
+	cl65 -I$(CORE_DIR)/include $(CFLAGS) -c -o $@ $(@:.o=.s)
 
 $(OBJDIR)/sdk/%.s.o: $(CORE_DIR)/src/%.s | $(OBJDIR)/sdk
-	ca65 $(ASFLAGS) -o $@ $<
+	ca65 -I$(CORE_DIR)/include $(ASFLAGS) -o $@ $<
 
 clean:
 	rm -rf $(BUILD)
