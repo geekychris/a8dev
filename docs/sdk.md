@@ -13,6 +13,7 @@ only carries the modules it calls.
 | `a8gfx.h` | display lists for ANTIC 2/4/D/E/F + text rows, colours, plot/line/rect, text |
 | `a8pmg.h` | player/missile graphics (sprites), collisions |
 | `a8xe.h` | 130XE banked memory (4 x 16K) |
+| `a8caps.h` | retro-cores' `caps.h` on ANTIC/GTIA/POKEY (below) |
 | `fix16.h`, `fixmath.h`, `vec3.h`, `fix88.h`, `rnd.h` | the shared 6502 core (`sdk/vendor/retro-cores/6502/include`, below): 16.16 fixed point and Q14 vectors (the amiga3d engine's maths, bit for bit), multiplies, square roots, 8.8 fixed point and xorshift16 random numbers; `a8game.h` includes `fix88.h` and `rnd.h` |
 
 ## Memory map (`sdk/cfg/a8.cfg`)
@@ -133,11 +134,22 @@ bit for bit there.
 
 These come from the shared 6502 core, [geekychris/retro-cores](https://github.com/geekychris/retro-cores)
 `6502/`, vendored with `git subtree` at `sdk/vendor/retro-cores` (c64_dev has the
-same code): `fix16*.c`, `fix88_tab.c`, `fixmath.c`, `rnd.c`, `vec3.c` and the
-headers. `sdk/project.mk` compiles them into `a8sdk.lib` with `-DRC6502_C_MUL`
-(the multiplies in C, no `mul.s`) in the module order they had in `sdk/src`, so
-no game's bytes moved. `sdk/src/fix88.c` (`fix_mul`, `fix_div`, `isqrt16`,
-`fix_atan2`) stays a8dev's own: sdk/README.md says why and how to change the core.
+same code): all of `6502/src` and its headers. `sdk/project.mk` compiles it into `a8sdk.lib`.
+The multiplies (`fixmath.h`: `mul8`, `mulu16`, `mul16`, `mulq8`, `mulq14`) are `mul.s`, which
+needs the linker config's `MULTAB` segment (2 KB, page-aligned; `sdk/cfg/a8.cfg` has it).
+sdk/README.md says what that means for a custom `.cfg`, the bank window and interrupts, and how
+to change the core.
+
+## The portable interface (`a8caps.h`)
+
+retro-cores' `caps.h` on this machine, for game logic that moves between machines: call
+`caps_init()`, then `caps_frame_wait`, `caps_scroll`, `caps_tile_*`, `caps_sprite_*`, `caps_flip` /
+`caps_show`, `caps_note` / `caps_sfx`. 160 x 192 (x in colour clocks), 4 x 8 ANTIC 4 tiles in a
+64 x 32 map per buffer, the 4 players as sprites, 4 POKEY voices. It owns `$A000-$BFFF`, the
+deferred VBI and the players, so don't mix it with `gfx_init`, `pmg_set`, the missiles or
+`text_print_at`. The players are double buffered (`$9800` and `$B000`): `caps_sprite_commit`
+draws them off screen and the next blank shows them, so tall players don't tear.
+`sdk/include/a8caps.h` has the data formats and limits; `projects/capstest` is the example.
 
 ## Build rules (`sdk/project.mk`)
 

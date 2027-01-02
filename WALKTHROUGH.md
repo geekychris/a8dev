@@ -14,6 +14,8 @@ The scripts are short tours that exercise the controls, not full playthroughs.
 |---|---|
 | `projects/a8_3d` | not a game: the 3D renderer's bench and demo. The games that share the renderer have their own walkthroughs |
 | `projects/arcade` | not a game: the menu that launches the games from the arcade disk |
+| `projects/capstest` | not a game: checks every hook of the caps.h backend |
+| `projects/coretest` | not a game: runs the shared 6502 core's maths on the CPU |
 | `projects/dbtest` | not a game: the debugger's test program |
 | `projects/soundtest` | not a game: a test of the sound player |
 

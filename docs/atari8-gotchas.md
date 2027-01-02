@@ -4,6 +4,10 @@ Things that cost time, so they don't again.
 
 ## Toolchain
 
+- **cl65 2.18 deletes `x.s` when it compiles `x.c` with `-c`**: it writes its temporary asm
+  beside the source and removes it afterwards. project.mk and a3d.mk compile in two steps
+  (`cl65 -S -o build/...`, then `-c`); do the same in a rule of your own. 2.18 also rejects
+  some of lander_3d's and marble_tilt's C that the pinned cc65 accepts.
 - **cc65 2.19 git vs 2.18**: the C stack pointer is `c_sp` in newer cc65 and
   `sp` in 2.18 (2.19 git still accepts `sp` with a deprecation warning), and
   `atari.cfg`'s `INIT` segment changed from `rw` to `bss, define = yes`

@@ -1,6 +1,8 @@
 # Jenkins pr-check for a8dev (Linux, no GUI, no Docker).
 #
-# Runs in CI: builds projects/hello and projects/dbtest with a cc65 built from the
+# Runs in CI: builds projects/coretest and runs its test.py (the core's maths and mul.s on
+# the emulated 6502), projects/capstest and its test.py (the caps.h backend: screen, players,
+# sound; no other project's test.py runs); builds projects/hello and projects/dbtest with a cc65 built from the
 # pinned commit (scripts/lib.sh CC65_COMMIT), then the headless Python unit tests
 # (tools/a8dev/tests/unit: ATR images, symbols, 6502 disassembler, arcade catalog,
 # DevBench REST routes, MCP tool registry, walkthrough format) with REQUIRE_BUILT=1,
@@ -11,12 +13,12 @@
 # comparing screen hashes and expected log lines.
 #
 # NOT run in CI: the other emulator tests (tools/a8dev/tests/test_emulator.py and the
-# other test_*.py, tests/ui, projects/*/test.py, ./a8 selftest), the Docker
+# other test_*.py, tests/ui, the other projects/*/test.py, ./a8 selftest), the Docker
 # toolchain image, MADS-only projects and the SDL window build.
 stack: python-library
 commands:
   setup: bash scripts/ci-setup.sh
-  verify: . .venv/bin/activate && export A8_NATIVE=1 PATH="$PWD/.ci-tools/cc65/bin:$PATH" CC65_HOME="$PWD/.ci-tools/cc65/share/cc65" && rm -rf projects/hello/build projects/dbtest/build && bin/a8-make -C projects/hello && bin/a8-make -C projects/dbtest && REQUIRE_BUILT=1 python -m pytest -q -rs tools/a8dev/tests/unit && make -s -C sdk/vendor/retro-cores/6502/tests OUT="$PWD/build/rc6502" CC65_BIN="$PWD/.ci-tools/cc65/bin" && python -c "from a8dev.atr import check_xex; d=open('projects/hello/build/hello.xex','rb').read(); check_xex(d,'hello.xex'); print('hello.xex ok,', len(d), 'bytes')" && for d in projects/*/; do [ -f "$d/arcade.json" ] || continue; rm -rf "$d/build"; bin/a8-make -C "$d" || exit 1; done && python tools/a8dev/tests/test_walkthroughs.py && echo 'NOT RUN - test_emulator.py and the other tools/a8dev/tests/test_*.py, tests/ui, projects/*/test.py, ./a8 selftest, the Docker image, MADS and the SDL window build'
+  verify: . .venv/bin/activate && export A8_NATIVE=1 PATH="$PWD/.ci-tools/cc65/bin:$PATH" CC65_HOME="$PWD/.ci-tools/cc65/share/cc65" && rm -rf projects/hello/build projects/dbtest/build && bin/a8-make -C projects/hello && bin/a8-make -C projects/dbtest && rm -rf projects/coretest/build && bin/a8-make -C projects/coretest && python projects/coretest/test.py && rm -rf projects/capstest/build && bin/a8-make -C projects/capstest && python projects/capstest/test.py && REQUIRE_BUILT=1 python -m pytest -q -rs tools/a8dev/tests/unit && make -s -C sdk/vendor/retro-cores/6502/tests OUT="$PWD/build/rc6502" CC65_BIN="$PWD/.ci-tools/cc65/bin" && python -c "from a8dev.atr import check_xex; d=open('projects/hello/build/hello.xex','rb').read(); check_xex(d,'hello.xex'); print('hello.xex ok,', len(d), 'bytes')" && for d in projects/*/; do [ -f "$d/arcade.json" ] || continue; rm -rf "$d/build"; bin/a8-make -C "$d" || exit 1; done && python tools/a8dev/tests/test_walkthroughs.py && echo 'NOT RUN - test_emulator.py and the other tools/a8dev/tests/test_*.py, tests/ui, the other projects/*/test.py, ./a8 selftest, the Docker image, MADS and the SDL window build'
 environment:
   env: {TZ: UTC}
   capabilities: [python-3, cpp-toolchain, git-tools]

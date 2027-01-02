@@ -21,7 +21,8 @@ $(A3D_LIB): $(A3D_OBJS)
 
 build/obj/a3d/%.c.o: $(A3D_DIR)/%.c $(wildcard $(A3D_DIR)/*.h $(A3D_DIR)/*.inc)
 	@mkdir -p $(dir $@)
-	cl65 $(CFLAGS) -c -o $@ $<
+	cl65 $(CFLAGS) -S -o $(@:.o=.s) $<
+	cl65 $(CFLAGS) -c -o $@ $(@:.o=.s)
 
 build/obj/a3d/%.s.o: $(A3D_DIR)/%.s
 	@mkdir -p $(dir $@)

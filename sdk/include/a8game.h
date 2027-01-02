@@ -5,7 +5,7 @@
  * 130XE banks: a8xe.h; log: a8log.h. The CPU-only maths (8.8 and 16.16
  * fixed point, multiplies, vectors, random numbers) is the shared 6502 core,
  * vendored at sdk/vendor/retro-cores/6502 (fix88.h, fix16.h, fixmath.h,
- * vec3.h, rnd.h); fix88.c stays in sdk/src (sdk/README.md says why).
+ * vec3.h, rnd.h).
  */
 #ifndef A8GAME_H
 #define A8GAME_H
@@ -94,8 +94,8 @@ extern void sound_tick(void);              /* once per frame (frame_wait calls i
 /* ------------------------------------------------------------ 8.8 fixed point */
 
 /* fix8, FIX/FIX_INT/FIX_FRAC, fix_sin/fix_cos, fix_mul, fix_div, fix_atan2,
-   isqrt16: the 6502 core's fix88.h (sdk/vendor/retro-cores/6502/include). The
-   sine table is the core's fix88_tab.c; the functions are sdk/src/fix88.c. A
+   isqrt16: the 6502 core's fix88.h (sdk/vendor/retro-cores/6502/include); the
+   functions are the core's too (fix_mul multiplies with mul.s). A
    game with its own FIX (e.g. 12.4) #undefs it after including this. */
 #include "fix88.h"
 

@@ -38,19 +38,35 @@ git subtree pull --prefix sdk/vendor/retro-cores https://github.com/geekychris/r
 Change the core in retro-cores (with its host tests, `make -C 6502/tests`), not
 in place here. `sdk/project.mk` builds these into `a8sdk.lib`:
 
-| From the core | Stays in sdk/src, and why |
+| From the core | Stays in sdk/src |
 |---|---|
-| `fix16.c`, `fix16_atan.c`, `fix16_exp.c`, `fix16_hyp3.c`, `fix16_tab.c` (+ `fix16_model.h`), `fix88_tab.c`, `fixmath.c` (built with `RC6502_C_MUL`: cc65's multiply, as before), `rnd.c`, `vec3.c`; headers `fix16.h`, `fix88.h`, `fixmath.h`, `rnd.h`, `vec3.h` | `fix88.c`: it keeps `isqrt16` inside and `fix_mul` as cc65's multiply. The core splits `isqrt16` into its own module and multiplies with `mulq8` from `mul.s`; either moves every game's bytes. `mul.s` (~30 cycles for 8 x 8, ~200 for 16 x 16, against ~1500 for cc65's) is the faster follow-up, with re-recorded walkthroughs |
-| | everything machine-bound: ANTIC display lists, GTIA players/missiles, POKEY sound, the frame timer, input, log, 130XE banks, crt |
+| everything in `6502/src`: `fix16*.c` (+ `fix16_model.h`), `fix88.c`, `fix88_tab.c`, `isqrt16.c`, `fixmath.c`, `mul.s`, `rnd.c`, `vec3.c`; headers `fix16.h`, `fix88.h`, `fixmath.h`, `rnd.h`, `vec3.h` | everything machine-bound: ANTIC display lists, GTIA players/missiles, POKEY sound, the frame timer, input, log, 130XE banks, crt |
 
-Rendering stays per machine. The core's `include/caps.h` is the capability
-interface a machine implements, with a software fallback for each call: here
-the accelerated backend would be ANTIC/GTIA (display-list LMS plus HSCROL/VSCROL
-for scroll, players and missiles for sprites); on the Lynx it is the Suzy blitter
-(sprites with scaling). a8dev does not implement caps.h yet.
+The multiplies are `mul.s` (quarter squares: ~200 cycles for 16 x 16, against ~1500 for cc65's).
+A program that links one (`mul8`, `mulu16`, `mul16`, `mulq8`, `mulq14`, or anything in `fix88.c`:
+`fix_mul`, `fix_div`, `fix_atan2`) also gets its 2 KB of page-aligned tables and 11 zero-page
+bytes. `sdk/cfg/a8.cfg` places them in the `MULTAB` segment; **a project with its own `.cfg` needs
+the same line** (`MULTAB: load = MAIN, type = ro, align = $100, optional = yes;`). The tables are
+in `MAIN`, like `RODATA`, so they can be inside the 130XE bank window: don't multiply while a
+bank is mapped unless they end below `$4000`. `mul.s` patches its own code and uses fixed zero-page
+bytes: don't call it from a DLI or VBI.
+
+Rendering stays per machine. The core's `include/caps.h` is the portable capability interface, and
+a8dev implements all of it (`sdk/include/a8caps.h`, `sdk/src/caps.c` + `caps_vbi.s`): an ANTIC 4
+tile map with HSCROL/VSCROL scroll, two buffers, the four players and POKEY. It is opt-in: a
+program that calls no `caps_*` function links none of it. `projects/capstest` checks every hook.
 
 ## Changelog
 
+- **2.0.0** (**breaks the link of a custom `.cfg`**): a program that links a core multiply and
+  has its own linker `.cfg` fails with `Missing memory area assignment for segment MULTAB` until
+  the `MULTAB` line is added (above). Every project in this repo that needs it has it. Also in
+  this version (RETROKIT-47):
+  - the core's `mul.s`, `fix88.c` and `isqrt16.c` replace a8dev's `sdk/src/fix88.c` and cc65's
+    multiply: same functions and results, and `mul8` is now available.
+  - caps.h backend (`a8caps.h`: `caps_init`, frame, double buffer, sprites, scroll, tiles, sound).
+  - C is compiled in two steps (`cl65 -S` into build/obj, then `-c`), so cc65 2.18 no longer
+    deletes a hand-written `.s` that shares its name with a `.c`.
 - **1.2.1** (unchanged API and bytes): the 6502 maths (fix16, fix88's sine table,
   fixmath, rnd, vec3) comes from the vendored retro-cores core, above.
 
