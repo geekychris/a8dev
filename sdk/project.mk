@@ -132,27 +132,34 @@ $(OUT): $(OBJS) $(SDK_LIB) $(LINK_CFG)
 HDRS := $(wildcard $(SRC_DIR)/*.h) $(foreach d,$(EXTRA_SRC_DIRS),$(wildcard $(d)/*.h)) $(wildcard $(SDK_DIR)/include/*.h) $(wildcard $(SDK_DIR)/src/*.h) \
         $(wildcard $(CORE_DIR)/include/*.h) $(wildcard $(CORE_DIR)/src/*.h) $(wildcard $(RC_DIR)/include/*.h)
 
+# C is compiled in two steps, with the asm in build/: given -c on a .c file, cc65 2.18's cl65
+# writes its temporary <name>.s beside the source and deletes it, and with it a hand-written
+# <name>.s (rotoball's floor.s, a8_3d's a3d_line.s).
 $(OBJDIR)/%.c.o: $(SRC_DIR)/%.c $(HDRS) | $(OBJDIR)
-	cl65 $(CFLAGS) -c --listing $(OBJDIR)/$*.lst -o $@ $<
+	cl65 $(CFLAGS) -S -o $(@:.o=.s) $<
+	cl65 $(CFLAGS) -c --listing $(OBJDIR)/$*.lst -o $@ $(@:.o=.s)
 
 $(OBJDIR)/%.s.o: $(SRC_DIR)/%.s | $(OBJDIR)
 	ca65 $(ASFLAGS) -o $@ $<
 
 $(OBJDIR)/x/%.c.o: %.c $(HDRS) | $(OBJDIR)/x
-	cl65 $(CFLAGS) -c -o $@ $<
+	cl65 $(CFLAGS) -S -o $(@:.o=.s) $<
+	cl65 $(CFLAGS) -c -o $@ $(@:.o=.s)
 
 $(OBJDIR)/x/%.s.o: %.s | $(OBJDIR)/x
 	ca65 $(ASFLAGS) $(addprefix -I,$(EXTRA_SRC_DIRS)) -o $@ $<
 
 $(OBJDIR)/sdk/%.c.o: $(SDK_DIR)/src/%.c $(HDRS) | $(OBJDIR)/sdk
-	cl65 $(CFLAGS) -c -o $@ $<
+	cl65 $(CFLAGS) -S -o $(@:.o=.s) $<
+	cl65 $(CFLAGS) -c -o $@ $(@:.o=.s)
 
 $(OBJDIR)/sdk/%.s.o: $(SDK_DIR)/src/%.s | $(OBJDIR)/sdk
 	ca65 $(ASFLAGS) -o $@ $<
 
 # the vendored core's modules (same object directory: the names never clash, SDK_DUPS)
 $(OBJDIR)/sdk/%.c.o: $(CORE_DIR)/src/%.c $(HDRS) | $(OBJDIR)/sdk
-	cl65 $(CFLAGS) -c -o $@ $<
+	cl65 $(CFLAGS) -S -o $(@:.o=.s) $<
+	cl65 $(CFLAGS) -c -o $@ $(@:.o=.s)
 
 $(OBJDIR)/sdk/%.s.o: $(CORE_DIR)/src/%.s | $(OBJDIR)/sdk
 	ca65 $(ASFLAGS) -o $@ $<

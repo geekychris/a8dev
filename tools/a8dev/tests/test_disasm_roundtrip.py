@@ -178,6 +178,18 @@ def capture_coverage(path: Path, ready: str, frames: int = 600) -> set:
         return e.cov_get()
 
 
+def build_release(root: Path, name: str) -> tuple[subprocess.CompletedProcess, Path]:
+    """Build projects/<name> with RELEASE=1 into its build/roundtrip; return (make's result, the .xex).
+
+    BUILD is relative to the project: in Docker mode a8-make runs make in a container where the
+    host's paths don't exist.
+    """
+    project = root / "projects" / name
+    r = subprocess.run([str(root / "bin" / "a8-make"), "-C", str(project), "RELEASE=1", "BUILD=build/roundtrip"],
+                       capture_output=True, text=True)
+    return r, project / "build" / "roundtrip" / f"{name}.xex"
+
+
 def test_projects():
     section("dbtest")
     p = ROOT / "projects" / "dbtest" / "build" / "dbtest.xex"
@@ -189,10 +201,7 @@ def test_projects():
     project_roundtrip("dbtest", p, cov)
 
     section("rock_blaster (RELEASE=1)")
-    build = ROOT / "projects" / "rock_blaster" / "build" / "roundtrip"
-    r = subprocess.run([str(ROOT / "bin" / "a8-make"), "-C", str(ROOT / "projects" / "rock_blaster"),
-                        "RELEASE=1", f"BUILD={build}"], capture_output=True, text=True)
-    out = build / "rock_blaster.xex"
+    r, out = build_release(ROOT, "rock_blaster")
     if r.returncode or not out.exists():
         check("rock_blaster RELEASE=1 builds", False, (r.stdout + r.stderr)[-400:])
         return

@@ -51,6 +51,9 @@ for scroll, players and missiles for sprites); on the Lynx it is the Suzy blitte
 
 ## Changelog
 
+- **build fix** (same bytes with the pinned cc65): C is compiled in two steps (`cl65 -S` into
+  build/obj, then `-c`), so cc65 2.18 no longer deletes a hand-written `.s` that shares its name
+  with a `.c` (RETROKIT-47).
 - **1.2.1** (unchanged API and bytes): the 6502 maths (fix16, fix88's sine table,
   fixmath, rnd, vec3) comes from the vendored retro-cores core, above.
 
