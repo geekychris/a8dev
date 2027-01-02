@@ -12,6 +12,7 @@
 #define DLIST1  ((uint8_t *)0xA480)
 #define MAP0    ((uint8_t *)0xA800)              /* 2K: 64 x 32 */
 #define MAP1    ((uint8_t *)0xB800)
+/* $B000-$B7FF is the players' second PMG area (PMG1 in caps_vbi.s) */
 #define DL_ROWS 25                               /* 24 + one for VSCROL */
 
 #define VOICES 4
@@ -23,10 +24,12 @@ extern volatile uint8_t caps_lock;
 extern volatile uint8_t caps_flip_req;           /* buffer to show + 1; 0 = none */
 extern uint8_t caps_scroll_dirty, caps_hsc, caps_vsc, caps_bottom;
 extern int16_t caps_off;
-extern uint8_t caps_spr_dirty;
+extern volatile uint8_t caps_pm_req;             /* the hidden players are ready */
+extern uint8_t caps_col[4];
 extern uint8_t caps_hpos[4], caps_src_lo[4], caps_src_hi[4], caps_dst[4], caps_len[4], caps_mask[4];
 extern volatile uint8_t caps_hit_bits;
 extern void caps_vbi_install(void);
+extern void caps_pm_build(void);
 
 static uint8_t *const maps[2] = { MAP0, MAP1 };
 static uint8_t draw;
@@ -75,6 +78,7 @@ void caps_init(void)
 
     frame_init();
     sound_init();
+    caps_pm_req = 0;                             /* in case this is a second caps_init */
     SDMCTL = 0;                                  /* screen off while it is set up */
     t = RTCLOK2;
     while (RTCLOK2 == t)
@@ -204,7 +208,8 @@ void caps_sprite_commit(void)
     int16_t x, y;
     const uint8_t *data;
 
-    caps_lock = 1;
+    while (caps_pm_req)                          /* the last commit is not shown yet; */
+        ;                                        /* cancelling it could starve the screen */
     for (n = 0; n < A8CAPS_SPRITES; ++n) {
         caps_hpos[n] = 0;
         caps_len[n] = 0;
@@ -227,10 +232,10 @@ void caps_sprite_commit(void)
         caps_dst[n] = (uint8_t)(PMG_Y0 + y);
         caps_len[n] = h;
         caps_mask[n] = mask;
-        pmg_color(n, spr_colour[n]);
+        caps_col[n] = spr_colour[n];
     }
-    caps_spr_dirty = 1;
-    caps_lock = 0;
+    caps_pm_build();
+    caps_pm_req = 1;
 }
 
 uint16_t caps_sprite_hits(void)

@@ -146,7 +146,9 @@ retro-cores' `caps.h` on this machine, for game logic that moves between machine
 `caps_init()`, then `caps_frame_wait`, `caps_scroll`, `caps_tile_*`, `caps_sprite_*`, `caps_flip` /
 `caps_show`, `caps_note` / `caps_sfx`. 160 x 192 (x in colour clocks), 4 x 8 ANTIC 4 tiles in a
 64 x 32 map per buffer, the 4 players as sprites, 4 POKEY voices. It owns `$A000-$BFFF`, the
-deferred VBI and the players, so don't mix it with `gfx_init`, `pmg_set` or `text_print_at`.
+deferred VBI and the players, so don't mix it with `gfx_init`, `pmg_set`, the missiles or
+`text_print_at`. The players are double buffered (`$9800` and `$B000`): `caps_sprite_commit`
+draws them off screen and the next blank shows them, so tall players don't tear.
 `sdk/include/a8caps.h` has the data formats and limits; `projects/capstest` is the example.
 
 ## Build rules (`sdk/project.mk`)

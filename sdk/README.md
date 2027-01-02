@@ -60,9 +60,11 @@ program that calls no `caps_*` function links none of it. `projects/capstest` ch
 
 - **1.3.0** (additions only): caps.h backend (`a8caps.h`: `caps_init`, frame, double buffer,
   sprites, scroll, tiles, sound) (RETROKIT-47).
-- **1.2.2** (unchanged API, same results): the core's `mul.s`, `fix88.c` and `isqrt16.c` replace
-  a8dev's `sdk/src/fix88.c` and cc65's multiply. `mul8` is now available. A custom `.cfg` needs
-  the `MULTAB` segment if the program links a multiply (RETROKIT-47).
+- **1.2.2** (same functions and results, but **breaks the link of a custom `.cfg`**): the
+  core's `mul.s`, `fix88.c` and `isqrt16.c` replace a8dev's `sdk/src/fix88.c` and cc65's
+  multiply. `mul8` is now available. A program that links a multiply and has its own `.cfg`
+  fails with `Missing memory area assignment for segment MULTAB` until that line is added
+  (above). Every project in this repo has it (RETROKIT-47).
 - **build fix** (same bytes with the pinned cc65): C is compiled in two steps (`cl65 -S` into
   build/obj, then `-c`), so cc65 2.18 no longer deletes a hand-written `.s` that shares its name
   with a `.c` (RETROKIT-47).

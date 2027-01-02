@@ -4,11 +4,20 @@
  * states, logging each, and test.py checks the screen and the chips at each.
  */
 #include <stdint.h>
+#include <string.h>
 #include "a8caps.h"
 #include "a8log.h"
 
 static const uint8_t solid[8] = { 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55 };
 static const uint8_t block[9] = { 8, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
+static uint8_t tall[1 + A8CAPS_SHAPE_MAXH];
+
+/* the four players at the tallest the backend takes, all at height y */
+static void four(int16_t y)
+{
+    uint8_t n;
+    for (n = 0; n < A8CAPS_SPRITES; ++n) caps_sprite_set(n, 4, 20 + 30 * n, y, 0x46);
+}
 
 static void wait(uint8_t n)
 {
@@ -112,6 +121,41 @@ int main(void)
         if (caps_frame_wait() == 1) ++ones;
     }
     a8_log("capstest: pace ones=%u frames=%u\n", ones, caps_frame_count() - before);
+
+    /* T: four tall players committed every frame, with a scroll: never torn.
+       U: they jump each time (committed twice: the second waits for the first) */
+    tall[0] = A8CAPS_SHAPE_MAXH;
+    memset(tall + 1, 0xFF, A8CAPS_SHAPE_MAXH);
+    caps_sprite_shape(4, tall);
+    four(0);
+    a8_log("capstest: step T draw=%u\n", caps_draw_buffer());
+    ones = 0;
+    caps_frame_wait();
+    for (i = 0; i < 60; ++i) {
+        caps_scroll(i & 31, 0);
+        caps_sprite_commit();
+        if (caps_frame_wait() == 1) ++ones;
+    }
+    a8_log("capstest: tall ones=%u\n", ones);
+    a8_log("capstest: step U draw=%u\n", caps_draw_buffer());
+    for (i = 0; i < 60; ++i) {
+        four(i & 1 ? 0 : 128);             /* (where they are) */
+        caps_sprite_commit();
+        four(i & 1 ? 128 : 0);
+        caps_scroll(i & 31, 0);
+        caps_sprite_commit();
+        caps_frame_wait();
+    }
+    for (i = 0; i < A8CAPS_SPRITES; ++i) caps_sprite_hide(i);
+    sprites_done();
+    step('V');
+
+    /* a flip right after a wait that waited: shown at the next blank */
+    caps_frame_wait();
+    caps_frame_wait();
+    i = RTCLOK2;
+    caps_flip();
+    a8_log("capstest: flip blanks=%u\n", (uint8_t)(RTCLOK2 - i));
 
     /* sound */
     caps_note(0, 69, 10);

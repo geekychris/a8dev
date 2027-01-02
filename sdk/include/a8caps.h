@@ -5,9 +5,10 @@
  *
  * It owns the screen $A000-$BFFF (its own charset, two display lists and two
  * tile maps), the deferred vertical-blank vector and the players: do not mix it
- * with gfx_init, pmg_set or text_print_at. What is on screen changes in the
- * vertical blank. caps_flip returns once the new buffer is shown, at the next
- * blank (also when called right after caps_frame_wait).
+ * with gfx_init, pmg_set, the missiles or text_print_at (the players have two
+ * PMG areas of their own). What is on screen changes in the vertical blank.
+ * caps_flip returns once the new buffer is shown, at the next blank (also when
+ * called right after caps_frame_wait).
  *
  * Screen     160 x 192; x is in colour clocks (half a hi-res pixel). ANTIC's
  *            vertical scroll shows one more line below: the map's next line (at
@@ -20,8 +21,9 @@
  * Sprites    0..3 (GTIA players, 8 pixels wide, over the tiles); colour is an
  *            Atari colour byte (A8_COLOR). Shapes 0..A8CAPS_SHAPES-1: data =
  *            { height, height rows of 8 pixels }, height <= A8CAPS_SHAPE_MAXH.
- *            The data is read in the blank: keep it where it is, outside the
- *            130XE bank window if banks are used.
+ *            caps_sprite_commit reads the data and draws the players off
+ *            screen; the next blank shows them. A second commit before that
+ *            blank waits for it.
  * Sound      4 voices; notes are clamped to MIDI 48..107
  */
 #ifndef A8CAPS_H
