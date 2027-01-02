@@ -1,12 +1,2 @@
-/third_party/
-/build/
-/.venv/
-projects/*/build/
-__pycache__/
-*.pyc
-.DS_Store
-/dist/
-*.atr.tmp
-sdk/boot/build/
-/.ci-tools/
-/.pip-cache/
+build/
+.ci-tools/

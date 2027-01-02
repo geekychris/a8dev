@@ -1,7 +1,0 @@
-{
-  "title": "Frank the Frog",
-  "ready": "frank: ready",
-  "description": "Hop Frank over five lanes of traffic and a river of logs and lily pads into the four ponds.",
-  "controls": "Joystick hops, FIRE/START starts, SELECT level",
-  "picture": "screenshots/play.png"
-}

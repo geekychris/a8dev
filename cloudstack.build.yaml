@@ -1,22 +1,16 @@
-# Jenkins pr-check for a8dev (Linux, no GUI, no Docker).
+# Jenkins pr-check and the SDLC sandbox for retro-cores (Linux, no Docker).
 #
-# Runs in CI: builds projects/hello and projects/dbtest with a cc65 built from the
-# pinned commit (scripts/lib.sh CC65_COMMIT), then the headless Python unit tests
-# (tools/a8dev/tests/unit: ATR images, symbols, 6502 disassembler, arcade catalog,
-# DevBench REST routes, MCP tool registry, walkthrough format) with REQUIRE_BUILT=1,
-# so a missing build fails instead of skipping, then the shared 6502 core's host tests
-# (sdk/vendor/retro-cores/6502/tests: cc, plus its ca65 check), then validates hello.xex. Then builds
-# every arcade game and replays each walkthrough twice in the headless patched
-# Atari800 (built by setup from the checksummed release tarball; no autotools),
-# comparing screen hashes and expected log lines.
-#
-# NOT run in CI: the other emulator tests (tools/a8dev/tests/test_emulator.py and the
-# other test_*.py, tests/ui, projects/*/test.py, ./a8 selftest), the Docker
-# toolchain image, MADS-only projects and the SDL window build.
-stack: python-library
+# Runs: setup builds cc65 from a pinned commit into .ci-tools/cc65
+# (scripts/ci-setup.sh); verify runs `make ci` with RC_REQUIRE_CC65=1:
+#   - 6502/tests with cc (host, FIX16_6502_C and RC6502_C_MUL builds) and the
+#     cc65 asm check (mul.s for 6502/65C02/65SC02, C modules for atari/c64/lynx);
+#   - z80/tests host half with cc (test_core, host vectors).
+# NOT run (each printed as a "NOT RUN:" line): the Z80 vectors on the Z80
+# (needs z88dk, not in CI) and 68k (placeholder, no tests yet).
+stack: c-make
 commands:
   setup: bash scripts/ci-setup.sh
-  verify: . .venv/bin/activate && export A8_NATIVE=1 PATH="$PWD/.ci-tools/cc65/bin:$PATH" CC65_HOME="$PWD/.ci-tools/cc65/share/cc65" && rm -rf projects/hello/build projects/dbtest/build && bin/a8-make -C projects/hello && bin/a8-make -C projects/dbtest && REQUIRE_BUILT=1 python -m pytest -q -rs tools/a8dev/tests/unit && make -s -C sdk/vendor/retro-cores/6502/tests OUT="$PWD/build/rc6502" CC65_BIN="$PWD/.ci-tools/cc65/bin" && python -c "from a8dev.atr import check_xex; d=open('projects/hello/build/hello.xex','rb').read(); check_xex(d,'hello.xex'); print('hello.xex ok,', len(d), 'bytes')" && for d in projects/*/; do [ -f "$d/arcade.json" ] || continue; rm -rf "$d/build"; bin/a8-make -C "$d" || exit 1; done && python tools/a8dev/tests/test_walkthroughs.py && echo 'NOT RUN - test_emulator.py and the other tools/a8dev/tests/test_*.py, tests/ui, projects/*/test.py, ./a8 selftest, the Docker image, MADS and the SDL window build'
+  verify: RC_REQUIRE_CC65=1 make ci
 environment:
   env: {TZ: UTC}
-  capabilities: [python-3, cpp-toolchain, git-tools]
+  capabilities: [cpp-toolchain, git-tools]
