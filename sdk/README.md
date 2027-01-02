@@ -58,16 +58,15 @@ program that calls no `caps_*` function links none of it. `projects/capstest` ch
 
 ## Changelog
 
-- **1.3.0** (additions only): caps.h backend (`a8caps.h`: `caps_init`, frame, double buffer,
-  sprites, scroll, tiles, sound) (RETROKIT-47).
-- **1.2.2** (same functions and results, but **breaks the link of a custom `.cfg`**): the
-  core's `mul.s`, `fix88.c` and `isqrt16.c` replace a8dev's `sdk/src/fix88.c` and cc65's
-  multiply. `mul8` is now available. A program that links a multiply and has its own `.cfg`
-  fails with `Missing memory area assignment for segment MULTAB` until that line is added
-  (above). Every project in this repo has it (RETROKIT-47).
-- **build fix** (same bytes with the pinned cc65): C is compiled in two steps (`cl65 -S` into
-  build/obj, then `-c`), so cc65 2.18 no longer deletes a hand-written `.s` that shares its name
-  with a `.c` (RETROKIT-47).
+- **2.0.0** (**breaks the link of a custom `.cfg`**): a program that links a core multiply and
+  has its own linker `.cfg` fails with `Missing memory area assignment for segment MULTAB` until
+  the `MULTAB` line is added (above). Every project in this repo that needs it has it. Also in
+  this version (RETROKIT-47):
+  - the core's `mul.s`, `fix88.c` and `isqrt16.c` replace a8dev's `sdk/src/fix88.c` and cc65's
+    multiply: same functions and results, and `mul8` is now available.
+  - caps.h backend (`a8caps.h`: `caps_init`, frame, double buffer, sprites, scroll, tiles, sound).
+  - C is compiled in two steps (`cl65 -S` into build/obj, then `-c`), so cc65 2.18 no longer
+    deletes a hand-written `.s` that shares its name with a `.c`.
 - **1.2.1** (unchanged API and bytes): the 6502 maths (fix16, fix88's sine table,
   fixmath, rnd, vec3) comes from the vendored retro-cores core, above.
 
