@@ -51,14 +51,15 @@ in `MAIN`, like `RODATA`, so they can be inside the 130XE bank window: don't mul
 bank is mapped unless they end below `$4000`. `mul.s` patches its own code and uses fixed zero-page
 bytes: don't call it from a DLI or VBI.
 
-Rendering stays per machine. The core's `include/caps.h` is the capability
-interface a machine implements, with a software fallback for each call: here
-the accelerated backend would be ANTIC/GTIA (display-list LMS plus HSCROL/VSCROL
-for scroll, players and missiles for sprites); on the Lynx it is the Suzy blitter
-(sprites with scaling). a8dev does not implement caps.h yet.
+Rendering stays per machine. The core's `include/caps.h` is the portable capability interface, and
+a8dev implements all of it (`sdk/include/a8caps.h`, `sdk/src/caps.c` + `caps_vbi.s`): an ANTIC 4
+tile map with HSCROL/VSCROL scroll, two buffers, the four players and POKEY. It is opt-in: a
+program that calls no `caps_*` function links none of it. `projects/capstest` checks every hook.
 
 ## Changelog
 
+- **1.3.0** (additions only): caps.h backend (`a8caps.h`: `caps_init`, frame, double buffer,
+  sprites, scroll, tiles, sound) (RETROKIT-47).
 - **1.2.2** (unchanged API, same results): the core's `mul.s`, `fix88.c` and `isqrt16.c` replace
   a8dev's `sdk/src/fix88.c` and cc65's multiply. `mul8` is now available. A custom `.cfg` needs
   the `MULTAB` segment if the program links a multiply (RETROKIT-47).

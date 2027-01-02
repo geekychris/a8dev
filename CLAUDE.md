@@ -85,6 +85,8 @@ Details: docs/mcp.md, docs/emulator-harness.md.
   retro-cores and `git subtree pull` it (sdk/README.md), not in place. `project.mk` links all of
   it; an unchanged module must not move a game's bytes. The multiplies are `mul.s`: a project's
   own `.cfg` needs the `MULTAB` segment (sdk/README.md).
+- **caps.h** (`sdk/include/a8caps.h`, `sdk/src/caps.c` + `caps_vbi.s`) is the portable interface's
+  backend, opt-in: it owns `$A000-$BFFF`, the deferred VBI and the players (not with `gfx_init`).
 - **Memory map is fixed** (sdk/cfg/a8.cfg): optional `LOWRAM` `$0C00-$1FFF` (no DOS only), program `$2000-$8FFF`, C stack
   `$9000-$97FF`, PMG `$9800`, screen `$A000-$BFFF`. `a8_crt_init` moves cc65's
   stack (it starts at MEMTOP, inside our screen) and switches BASIC off on XL/XE.

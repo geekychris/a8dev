@@ -13,6 +13,7 @@ only carries the modules it calls.
 | `a8gfx.h` | display lists for ANTIC 2/4/D/E/F + text rows, colours, plot/line/rect, text |
 | `a8pmg.h` | player/missile graphics (sprites), collisions |
 | `a8xe.h` | 130XE banked memory (4 x 16K) |
+| `a8caps.h` | retro-cores' `caps.h` on ANTIC/GTIA/POKEY (below) |
 | `fix16.h`, `fixmath.h`, `vec3.h`, `fix88.h`, `rnd.h` | the shared 6502 core (`sdk/vendor/retro-cores/6502/include`, below): 16.16 fixed point and Q14 vectors (the amiga3d engine's maths, bit for bit), multiplies, square roots, 8.8 fixed point and xorshift16 random numbers; `a8game.h` includes `fix88.h` and `rnd.h` |
 
 ## Memory map (`sdk/cfg/a8.cfg`)
@@ -138,6 +139,15 @@ The multiplies (`fixmath.h`: `mul8`, `mulu16`, `mul16`, `mulq8`, `mulq14`) are `
 needs the linker config's `MULTAB` segment (2 KB, page-aligned; `sdk/cfg/a8.cfg` has it).
 sdk/README.md says what that means for a custom `.cfg`, the bank window and interrupts, and how
 to change the core.
+
+## The portable interface (`a8caps.h`)
+
+retro-cores' `caps.h` on this machine, for game logic that moves between machines: call
+`caps_init()`, then `caps_frame_wait`, `caps_scroll`, `caps_tile_*`, `caps_sprite_*`, `caps_flip` /
+`caps_show`, `caps_note` / `caps_sfx`. 160 x 192 (x in colour clocks), 4 x 8 ANTIC 4 tiles in a
+64 x 32 map per buffer, the 4 players as sprites, 4 POKEY voices. It owns `$A000-$BFFF`, the
+deferred VBI and the players, so don't mix it with `gfx_init`, `pmg_set` or `text_print_at`.
+`sdk/include/a8caps.h` has the data formats and limits; `projects/capstest` is the example.
 
 ## Build rules (`sdk/project.mk`)
 
