@@ -23,7 +23,9 @@
  *            { height, height rows of 8 pixels }, height <= A8CAPS_SHAPE_MAXH.
  *            caps_sprite_commit reads the data and draws the players off
  *            screen; the next blank shows them. A second commit before that
- *            blank waits for it.
+ *            blank waits for it. Players and the flipped buffer are separate
+ *            requests: a blank that falls between caps_sprite_commit and
+ *            caps_flip shows the new players one frame before the new buffer.
  * Sound      4 voices; notes are clamped to MIDI 48..107
  */
 #ifndef A8CAPS_H
